@@ -2,8 +2,6 @@
 
 import os
 
-# Strictly force CPU so we never touch any GPU.
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import argparse
@@ -11,7 +9,6 @@ import time
 from dataclasses import dataclass
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.svm import LinearSVC, SVC
@@ -99,7 +96,7 @@ def fit_best_rbf_svc(X_train: np.ndarray, y_train: np.ndarray) -> SVC:
 
 
 def evaluate_task(
-    model: SentenceTransformer,
+    model,
     task: TaskSpec,
     text_prefix: str = "",
     desc_prefix: str = "",
@@ -227,6 +224,10 @@ def evaluate_task(
 
 
 def main() -> None:
+    # Strictly force CPU when running the local feasibility benchmark CLI.
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    from sentence_transformers import SentenceTransformer
+
     parser = argparse.ArgumentParser(description="Benchmark linear SVM separability on frozen embeddings.")
     parser.add_argument(
         "--models",
