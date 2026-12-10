@@ -1,0 +1,480 @@
+"""Build a multi-task pre-embedded dataset with automatic hard-negative mining.
+
+Pulls public Parquet-backed HuggingFace datasets with ~250+ distinct intents,
+emotions, and topics, precomputes frozen text embeddings once, mines nearest-class
+hard negatives, and enforces strict zero-shot holdouts (including excluding any
+classes overlapping our 5 curated `tasks_data.py` benchmark tasks).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from datasets import load_dataset
+from sentence_transformers import SentenceTransformer
+from sklearn.svm import LinearSVC
+
+# Classes explicitly excluded from training so `tasks_data.py` is 100% zero-shot OOD.
+OOD_EXCLUDED_SLUGS = {
+    # Overlaps `happy`
+    "joy",
+    "excitement",
+    "optimism",
+    "amusement",
+    "pride",
+    "relief",
+    "gratitude",
+    "love",
+    # Overlaps `meeting_logistics`
+    "schedule_meeting",
+    "meeting_schedule",
+    "calendar",
+    "calendar_set",
+    "calendar_remove",
+    "calendar_query",
+    "cancel_reservation",
+    # Overlaps `bug_report` / `urgency` / `action_request`
+    "alarm",
+    "reminder",
+    "reminder_update",
+}
+
+EMOTION_ADJECTIVES = {
+    "admiration": "admiring or impressed",
+    "amusement": "amused or entertained",
+    "anger": "angry or furious",
+    "annoyance": "annoyed or irritated",
+    "approval": "approving or supportive",
+    "caring": "caring or compassionate",
+    "confusion": "confused or uncertain",
+    "curiosity": "curious or inquisitive",
+    "desire": "wanting or longing for something",
+    "disappointment": "disappointed or let down",
+    "disapproval": "disapproving or critical",
+    "disgust": "disgusted or repulsed",
+    "embarrassment": "embarrassed or ashamed",
+    "excitement": "excited or thrilled",
+    "fear": "afraid, worried, or scared",
+    "gratitude": "grateful or thankful",
+    "grief": "grieving or deeply sad",
+    "joy": "joyful or happy",
+    "love": "loving or affectionate",
+    "nervousness": "nervous or anxious",
+    "optimism": "optimistic or hopeful",
+    "pride": "proud",
+    "realization": "having a sudden realization",
+    "relief": "relieved",
+    "remorse": "remorseful, apologetic, or guilty",
+    "sadness": "sad or downhearted",
+    "surprise": "surprised or shocked",
+}
+
+INTENT_TEMPLATES = [
+    "Detect when a piece of text is about {phrase}",
+    "Detect when someone is talking about {phrase}",
+    "Identify messages related to {phrase}",
+    "Classify whether a text involves {phrase}",
+    "Detect a user intent regarding {phrase}",
+    "Is this text about {phrase}?",
+    "Flag messages where the user asks about or mentions {phrase}",
+    "Text concerning {phrase}",
+    "{phrase}",
+]
+
+EMOTION_TEMPLATES = [
+    "Detect when a piece of text expresses {phrase}",
+    "Detect when a piece of text sounds {adj}",
+    "Identify messages where the speaker feels {adj} or shows {phrase}",
+    "Classify text conveying {phrase}",
+    "Is the author expressing {phrase} or feeling {adj}?",
+    "Detect {phrase} in a message",
+    "{phrase} ({adj})",
+]
+
+TOPIC_TEMPLATES = [
+    "Detect when a piece of text is about {phrase}",
+    "Identify text whose main topic is {phrase}",
+    "Classify articles or passages describing {phrase}",
+    "Is this passage about {phrase}?",
+    "Topic: {phrase}",
+    "{phrase}",
+]
+
+DISJUNCTION_TEMPLATES = [
+    "Detect when a piece of text is about {joined}",
+    "Detect when a message talks about {joined}",
+    "Identify text involving {joined}",
+    "Flag any message related to {joined}",
+    "Is this text about {joined}?",
+]
+
+NEGATION_TEMPLATES = [
+    "Detect when a piece of text is NOT about {phrase}",
+    "Identify messages unrelated to {phrase}",
+    "Detect text that does not involve {phrase}",
+]
+
+
+def slug_to_phrase(slug: str) -> str:
+    phrase = re.sub(r"[_\-/]+", " ", slug).strip().lower()
+    phrase = re.sub(r"\s+", " ", phrase)
+    return phrase
+
+
+def build_descriptions(slug: str, kind: str) -> list[str]:
+    phrase = slug_to_phrase(slug)
+    if kind == "emotion":
+        adj = EMOTION_ADJECTIVES.get(slug.lower(), phrase)
+        return [t.format(phrase=phrase, adj=adj) for t in EMOTION_TEMPLATES]
+    if kind == "topic":
+        return [t.format(phrase=phrase) for t in TOPIC_TEMPLATES]
+    return [t.format(phrase=phrase) for t in INTENT_TEMPLATES]
+
+
+@dataclass
+class PreEmbeddedTask:
+    task_id: str
+    source: str
+    kind: str
+    phrase: str
+    descriptions: list[str]
+    pos_indices: np.ndarray  # indices into global embedding matrix X
+    hard_neg_indices: np.ndarray  # mined cosine-nearest negatives from other tasks
+    oracle_w: np.ndarray  # fitted LinearSVC normal vector (D,)
+    oracle_b: float
+
+
+@dataclass
+class MultiTaskBundle:
+    embed_model: str
+    text_prefix: str
+    embeddings: np.ndarray  # (N_total, D) float32 L2-normalized
+    train_tasks: list[PreEmbeddedTask]
+    val_tasks: list[PreEmbeddedTask]
+    train_pool_indices: np.ndarray  # all text indices belonging to train_tasks (for easy negatives)
+    val_pool_indices: np.ndarray
+
+
+def _collect_raw_tasks(max_per_class: int = 120, seed: int = 42) -> list[dict]:
+    """Load multiple public Parquet datasets and group examples by class."""
+    rng = random.Random(seed)
+    raw_tasks: list[dict] = []
+
+    def add_grouped(source: str, kind: str, grouped: dict[str, list[str]], min_examples: int = 25) -> None:
+        added = 0
+        for slug, texts in sorted(grouped.items()):
+            low = slug.lower().strip()
+            if low in ("oos", "neutral", "other", "none", "unknown"):
+                continue
+            unique = list(dict.fromkeys(t.strip() for t in texts if isinstance(t, str) and len(t.strip()) >= 8))
+            if len(unique) < min_examples:
+                continue
+            rng.shuffle(unique)
+            raw_tasks.append({
+                "task_id": f"{source}:{low}",
+                "slug": low,
+                "source": source,
+                "kind": kind,
+                "phrase": slug_to_phrase(low),
+                "descriptions": build_descriptions(low, kind),
+                "texts": unique[:max_per_class],
+            })
+            added += 1
+        print(f"  [{source}] loaded {added} tasks")
+
+    # 1. CLINC-OOS (150 everyday intents)
+    try:
+        ds = load_dataset("clinc/clinc_oos", "plus")
+        label_names = ds["train"].features["intent"].names
+        grouped: dict[str, list[str]] = {}
+        for split in ("train", "validation", "test"):
+            for row in ds[split]:
+                grouped.setdefault(label_names[row["intent"]], []).append(row["text"])
+        add_grouped("clinc", "intent", grouped)
+    except Exception as exc:
+        print(f"  [clinc] skipped ({exc})")
+
+    # 2. Banking77 (77 fine-grained support/banking intents)
+    try:
+        ds = load_dataset("mteb/banking77")
+        grouped = {}
+        for split in ("train", "test"):
+            if split not in ds:
+                continue
+            for row in ds[split]:
+                slug = str(row.get("label_text", row["label"]))
+                grouped.setdefault(slug, []).append(row["text"])
+        add_grouped("banking77", "intent", grouped)
+    except Exception as exc:
+        print(f"  [banking77] skipped ({exc})")
+
+    # 3. GoEmotions simplified (27 emotions, excluding neutral)
+    try:
+        ds = load_dataset("google-research-datasets/go_emotions", "simplified")
+        label_names = ds["train"].features["labels"].feature.names
+        grouped = {}
+        for split in ("train", "validation", "test"):
+            for row in ds[split]:
+                for lbl in row["labels"]:
+                    grouped.setdefault(label_names[lbl], []).append(row["text"])
+        add_grouped("go_emotions", "emotion", grouped, min_examples=40)
+    except Exception as exc:
+        print(f"  [go_emotions] skipped ({exc})")
+
+    # 4. Amazon MASSIVE intent (60 diverse assistant intents, English)
+    try:
+        ds = load_dataset("mteb/amazon_massive_intent", "en")
+        grouped = {}
+        for split in ("train", "validation", "test"):
+            if split not in ds:
+                continue
+            for row in ds[split]:
+                slug = str(row.get("label_text", row["label"]))
+                grouped.setdefault(slug, []).append(row["text"])
+        add_grouped("massive", "intent", grouped)
+    except Exception as exc:
+        print(f"  [massive] skipped ({exc})")
+
+    # 5. DBpedia-14 (14 encyclopedia topics)
+    try:
+        ds = load_dataset("fancyzhx/dbpedia_14")
+        label_names = ds["train"].features["label"].names
+        grouped = {}
+        # Subsample streaming-style by slicing to stay fast on CPU
+        for row in ds["train"].shuffle(seed=seed).select(range(min(6000, len(ds["train"])))):
+            text = f"{row['title']}: {row['content'][:280]}"
+            grouped.setdefault(label_names[row["label"]], []).append(text)
+        add_grouped("dbpedia14", "topic", grouped)
+    except Exception as exc:
+        print(f"  [dbpedia14] skipped ({exc})")
+
+    return raw_tasks
+
+
+def _mine_and_finalize(
+    tasks_raw: list[dict],
+    X: np.ndarray,
+    pos_idx_map: dict[str, np.ndarray],
+    pool_indices: np.ndarray,
+    hard_neg_count: int = 120,
+    seed: int = 42,
+) -> list[PreEmbeddedTask]:
+    """Mine cosine-nearest hard negatives within the split and fit oracle LinearSVCs."""
+    rng = np.random.default_rng(seed)
+    pool_X = X[pool_indices]
+    finalized: list[PreEmbeddedTask] = []
+
+    for item in tasks_raw:
+        tid = item["task_id"]
+        pos_idx = pos_idx_map[tid]
+        pos_set = set(pos_idx.tolist())
+        centroid = X[pos_idx].mean(axis=0)
+        centroid /= np.linalg.norm(centroid) + 1e-12
+
+        # Score all texts in this split's pool by cosine similarity to the task centroid
+        sims = pool_X @ centroid
+        order = np.argsort(-sims)
+        hard_negs = []
+        for rank_i in order:
+            gidx = int(pool_indices[rank_i])
+            if gidx not in pos_set:
+                hard_negs.append(gidx)
+                if len(hard_negs) >= hard_neg_count:
+                    break
+        hard_neg_arr = np.array(hard_negs, dtype=np.int64)
+
+        # Fit an oracle LinearSVC on positives vs (hard_negs + random easy_negs)
+        easy_candidates = [int(i) for i in pool_indices if int(i) not in pos_set]
+        n_easy = min(len(pos_idx), len(easy_candidates))
+        easy_sample = rng.choice(easy_candidates, size=n_easy, replace=False) if n_easy > 0 else np.array([], dtype=np.int64)
+        neg_for_svm = np.unique(np.concatenate([hard_neg_arr[: len(pos_idx)], easy_sample]))
+
+        X_svm = np.vstack([X[pos_idx], X[neg_for_svm]])
+        y_svm = np.concatenate([np.ones(len(pos_idx), dtype=int), np.zeros(len(neg_for_svm), dtype=int)])
+        clf = LinearSVC(C=1.0, class_weight="balanced", dual="auto", max_iter=3000, random_state=42)
+        clf.fit(X_svm, y_svm)
+
+        finalized.append(
+            PreEmbeddedTask(
+                task_id=tid,
+                source=item["source"],
+                kind=item["kind"],
+                phrase=item["phrase"],
+                descriptions=item["descriptions"],
+                pos_indices=pos_idx,
+                hard_neg_indices=hard_neg_arr,
+                oracle_w=clf.coef_[0].astype(np.float32),
+                oracle_b=float(clf.intercept_[0]),
+            )
+        )
+    return finalized
+
+
+def load_or_build_multitask_bundle(
+    embed_model: str,
+    text_prefix: str = "",
+    cache_dir: Path = Path(".cache_multitask"),
+    max_per_class: int = 100,
+    val_fraction: float = 0.2,
+    device: str = "cpu",
+    seed: int = 42,
+) -> MultiTaskBundle:
+    """Build or load cached pre-embedded multi-task training/validation bundle."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha1(f"{embed_model}|{text_prefix}|{max_per_class}|{val_fraction}|{seed}".encode()).hexdigest()[:12]
+    emb_path = cache_dir / f"bundle_{key}.npz"
+    meta_path = cache_dir / f"bundle_{key}.json"
+
+    if emb_path.exists() and meta_path.exists():
+        print(f"Loading cached multi-task bundle from {emb_path}...")
+        npz = np.load(emb_path)
+        meta = json.loads(meta_path.read_text())
+
+        def unpack(items: list[dict], prefix: str) -> list[PreEmbeddedTask]:
+            out = []
+            for i, it in enumerate(items):
+                out.append(
+                    PreEmbeddedTask(
+                        task_id=it["task_id"],
+                        source=it["source"],
+                        kind=it["kind"],
+                        phrase=it["phrase"],
+                        descriptions=it["descriptions"],
+                        pos_indices=npz[f"{prefix}_{i}_pos"],
+                        hard_neg_indices=npz[f"{prefix}_{i}_hneg"],
+                        oracle_w=npz[f"{prefix}_{i}_w"],
+                        oracle_b=float(it["oracle_b"]),
+                    )
+                )
+            return out
+
+        return MultiTaskBundle(
+            embed_model=meta["embed_model"],
+            text_prefix=meta["text_prefix"],
+            embeddings=npz["embeddings"],
+            train_tasks=unpack(meta["train_tasks"], "tr"),
+            val_tasks=unpack(meta["val_tasks"], "va"),
+            train_pool_indices=npz["train_pool_indices"],
+            val_pool_indices=npz["val_pool_indices"],
+        )
+
+    print("Collecting public multi-task datasets from HuggingFace...")
+    raw_tasks = _collect_raw_tasks(max_per_class=max_per_class, seed=seed)
+    if not raw_tasks:
+        raise RuntimeError("No public datasets could be loaded.")
+
+    # Separate OOD-excluded tasks (never put in train!) and hold out val_fraction of remaining tasks
+    eligible = [t for t in raw_tasks if t["slug"] not in OOD_EXCLUDED_SLUGS]
+    excluded = [t for t in raw_tasks if t["slug"] in OOD_EXCLUDED_SLUGS]
+    print(f"Total tasks: {len(raw_tasks)} | Excluded for OOD hygiene: {len(excluded)} | Eligible: {len(eligible)}")
+
+    rng = random.Random(seed)
+    rng.shuffle(eligible)
+    n_val = max(10, int(len(eligible) * val_fraction))
+    val_raw = eligible[:n_val]
+    train_raw = eligible[n_val:]
+    print(f"Split: {len(train_raw)} train tasks, {len(val_raw)} strictly unseen val tasks")
+
+    # Deduplicate texts into a single embedding table
+    text_to_idx: dict[str, int] = {}
+    all_texts: list[str] = []
+    pos_idx_map: dict[str, np.ndarray] = {}
+    for t in train_raw + val_raw:
+        idxs = []
+        for txt in t["texts"]:
+            if txt not in text_to_idx:
+                text_to_idx[txt] = len(all_texts)
+                all_texts.append(txt)
+            idxs.append(text_to_idx[txt])
+        pos_idx_map[t["task_id"]] = np.array(sorted(set(idxs)), dtype=np.int64)
+
+    print(f"Embedding {len(all_texts)} unique texts with {embed_model} on {device}...")
+    embedder = SentenceTransformer(embed_model, device=device)
+    enc_inputs = [text_prefix + txt for txt in all_texts] if text_prefix else all_texts
+    X = embedder.encode(
+        enc_inputs,
+        batch_size=128,
+        normalize_embeddings=True,
+        show_progress_bar=True,
+    ).astype(np.float32)
+
+    train_pool = np.unique(np.concatenate([pos_idx_map[t["task_id"]] for t in train_raw]))
+    val_pool = np.unique(np.concatenate([pos_idx_map[t["task_id"]] for t in val_raw]))
+
+    print("Mining semantic hard negatives & fitting oracle LinearSVCs...")
+    train_tasks = _mine_and_finalize(train_raw, X, pos_idx_map, train_pool, seed=seed)
+    val_tasks = _mine_and_finalize(val_raw, X, pos_idx_map, val_pool, seed=seed + 1)
+
+    # Save to cache
+    arrays: dict[str, np.ndarray] = {
+        "embeddings": X,
+        "train_pool_indices": train_pool,
+        "val_pool_indices": val_pool,
+    }
+    meta = {
+        "embed_model": embed_model,
+        "text_prefix": text_prefix,
+        "train_tasks": [],
+        "val_tasks": [],
+    }
+    for prefix, tlist, mkey in (("tr", train_tasks, "train_tasks"), ("va", val_tasks, "val_tasks")):
+        for i, task in enumerate(tlist):
+            arrays[f"{prefix}_{i}_pos"] = task.pos_indices
+            arrays[f"{prefix}_{i}_hneg"] = task.hard_neg_indices
+            arrays[f"{prefix}_{i}_w"] = task.oracle_w
+            meta[mkey].append({
+                "task_id": task.task_id,
+                "source": task.source,
+                "kind": task.kind,
+                "phrase": task.phrase,
+                "descriptions": task.descriptions,
+                "oracle_b": task.oracle_b,
+            })
+
+    np.savez_compressed(emb_path, **arrays)
+    meta_path.write_text(json.dumps(meta))
+    print(f"Cached bundle to {emb_path}")
+
+    return MultiTaskBundle(
+        embed_model=embed_model,
+        text_prefix=text_prefix,
+        embeddings=X,
+        train_tasks=train_tasks,
+        val_tasks=val_tasks,
+        train_pool_indices=train_pool,
+        val_pool_indices=val_pool,
+    )
+
+
+if __name__ == "__main__":
+    import argparse
+    import os
+
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    os.environ["TOKENIZERS_PARALLELISM"] = "false"
+
+    from benchmark_separability import get_prefixes
+
+    parser = argparse.ArgumentParser(description="Build and cache pre-embedded multi-task bundle (CPU-only).")
+    parser.add_argument("--embed-model", default="intfloat/e5-base-v2")
+    parser.add_argument("--max-per-class", type=int, default=50)
+    args = parser.parse_args()
+
+    t_pref, _ = get_prefixes(args.embed_model)
+    bundle = load_or_build_multitask_bundle(
+        embed_model=args.embed_model,
+        text_prefix=t_pref,
+        max_per_class=args.max_per_class,
+        device="cpu",
+    )
+    print(
+        f"Ready: {len(bundle.train_tasks)} train tasks, {len(bundle.val_tasks)} unseen val tasks, "
+        f"embeddings={bundle.embeddings.shape}"
+    )
+

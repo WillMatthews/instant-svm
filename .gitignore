@@ -1,0 +1,18 @@
+# Python / environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Caches, checkpoints, and generated data
+.cache_multitask/
+checkpoints/
+data/*.jsonl
+*.pt
+*.npz
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
