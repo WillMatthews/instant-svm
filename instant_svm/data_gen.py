@@ -1,38 +1,50 @@
-"""Synthetic task & adversarial hard-negative data engine for instant-svm.
+"""High-throughput synthetic task & adversarial hard-negative data engine for instant-svm.
 
 Generates diverse binary classification tasks via any OpenAI-compatible chat API
-(OpenAI, OpenRouter, local vLLM, Ollama, etc.), then quality-gates each task by
-fitting a real LinearSVC on the frozen text embeddings and rejecting noisy tasks.
+(OpenAI, OpenRouter, Groq, local vLLM, Ollama, etc.) using concurrent workers,
+and optionally quality-gates each task by fitting a 5-fold LinearSVC on frozen
+text embeddings (can run inline or as a fast GPU post-pass via `--gate-input`).
 
-Example usage (when ready to scale to 5k-20k tasks):
-    export OPENAI_API_KEY=...
-    # Optional for local vLLM / Ollama / OpenRouter:
-    # export OPENAI_BASE_URL=http://localhost:8000/v1
+Example usage:
+    # 1. Fast concurrent LLM generation (skip inline CPU embedding gate)
     uv run python -m instant_svm.data_gen \
-        --output data/synthetic_tasks.jsonl \
-        --embed-model BAAI/bge-base-en-v1.5 \
+        --output data/synthetic_raw.jsonl \
         --llm-model gpt-4o-mini \
-        --num-tasks 500
+        --num-tasks 1200 \
+        --workers 20 \
+        --skip-quality-gate
+
+    # 2. Fast GPU quality-gating pass (embeds all tasks once on CUDA + fits 5-fold LinearSVCs)
+    python3 -m instant_svm.data_gen \
+        --gate-input data/synthetic_raw.jsonl \
+        --output data/synthetic_gated.jsonl \
+        --embed-model intfloat/e5-base-v2 \
+        --device cuda
 """
 
 from __future__ import annotations
 
 import os
+import sys
 
 # Keep CPU-only by default unless user explicitly passes --device cuda
-if "--device" not in " ".join(os.sys.argv):
+if "--device" not in sys.argv or (
+    "--device" in sys.argv and sys.argv[sys.argv.index("--device") + 1] == "cpu"
+):
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import random
+import threading
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.svm import LinearSVC
@@ -40,42 +52,82 @@ from sklearn.svm import LinearSVC
 from benchmark_separability import get_prefixes
 
 SEED_DOMAINS = [
-    "workplace communication & calendar logistics",
-    "emotions, tone, sarcasm, and interpersonal sentiment",
-    "software engineering, bugs, outages, and devops",
-    "customer support, refunds, billing, and shipping",
-    "personal finance, banking, fraud, and investing",
-    "health, medical symptoms, fitness, and appointments",
-    "travel, flights, hotels, and transit disruptions",
-    "legal contracts, compliance, privacy, and HR",
-    "e-commerce product reviews, complaints, and praise",
-    "sales leads, negotiation, pricing objections, and churn signals",
-    "education, tutoring questions, and academic writing",
-    "content moderation, spam, phishing, and manipulation",
-    "home maintenance, errands, cooking, and daily life",
-    "news, politics, economics, and science claims",
-    "social media posts, humor, irony, and opinions",
+    # Emotions, tone & interpersonal affect
+    "positive emotions: happiness, joy, relief, pride, gratitude, awe, nostalgia",
+    "negative emotions: anger, sadness, grief, anxiety, embarrassment, disgust, envy",
+    "subtle tone: sarcasm, irony, passive-aggressiveness, enthusiasm, skepticism, condescension",
+    "interpersonal warmth: empathy, encouragement, apology, forgiveness, appreciation",
+    # Pragmatics & speech acts (critical for general-purpose detectors!)
+    "directives and requests: asking someone to perform a task, delegating, polite favors, reminders",
+    "questions vs statements: factual questions, rhetorical questions, clarification requests, advice seeking",
+    "commitments and refusals: making a promise, declining politely, hedging, expressing uncertainty, agreeing",
+    "warnings, alerts, and urgency: immediate deadlines, time pressure, emergencies, safety hazards, low-priority notes",
+    "complaints, criticism, and praise: constructive feedback, harsh criticism, compliments, rants",
+    # Workplace, calendar & operations
+    "calendar and meeting coordination: arranging, rescheduling, shortening, or cancelling calls and meetings",
+    "project management: blockers, status updates, milestones, scope creep, handoffs, postmortems",
+    "hiring, HR, and workplace policy: interviews, PTO, onboarding, performance reviews, resignations",
+    "sales and B2B negotiation: pricing objections, buying intent, churn risk, contract renewals, demos",
+    # Engineering, IT & technical support
+    "software bugs and incidents: crashes, regressions, latency spikes, outages, error logs, broken UI",
+    "software engineering workflow: feature requests, PR reviews, refactoring, deployments, documentation",
+    "cybersecurity and privacy: phishing, credential leaks, unauthorized access, vulnerability disclosures",
+    "hardware and IT helpdesk: broken devices, wifi outages, access permissions, printer/equipment issues",
+    # Consumer, finance & commerce
+    "customer support: refunds, returns, order cancellations, missing packages, billing disputes",
+    "e-commerce product reviews: durability complaints, sizing issues, value for money, shipping speed",
+    "personal finance and banking: fraud alerts, loan applications, budgeting, tax questions, transfers",
+    "investing and business news: earnings beats, layoffs, mergers, fundraising, market regulation",
+    # Everyday life & specialized domains
+    "travel and transit: flight delays, hotel bookings, itinerary changes, customs, lost luggage",
+    "health and medicine: describing symptoms, booking doctor visits, prescriptions, side effects, fitness",
+    "food, cooking, and dining: dietary restrictions, restaurant reviews, recipes, food safety",
+    "home maintenance and real estate: plumbing/electrical repairs, lease terms, moving, landlord disputes",
+    "legal and compliance: NDAs, liability, intellectual property, consumer rights, terms of service",
+    "education and academia: homework help, grading disputes, research citations, study tips",
+    "content moderation and trust: spam, self-promotion, misinformation, harassment, clickbait",
+    "writing style and structure: formal vs casual register, first-person stories, lists, comparisons, analogies",
+    "logical and epistemic markers: cause-and-effect claims, speculation, statistical claims, contradictions",
+    "news, science, and environment: climate events, space discoveries, public policy, elections",
+    "entertainment, sports, and hobbies: spoilers, game recaps, book recommendations, gaming bugs",
+    "compound and multi-condition rules: disjunctions (A, B, or C) and exclusions (X but not Y) in everyday messages",
+    "personal relationships and social plans: inviting friends, cancelling plans, giving gifts, family news",
+    "logistics, shipping, and supply chain: warehouse delays, customs holds, inventory shortages, delivery ETAs",
+    "automotive and commuting: car trouble, traffic incidents, parking tickets, EV charging",
 ]
 
-TASK_IDEA_PROMPT = """Generate {n} diverse, concrete binary text-detection task ideas in the domain: "{domain}".
-Mix simple concepts (e.g., an emotion or topic), specific intents (e.g., requesting a refund, rescheduling a call),
-disjunctive rules (e.g., "arranging, moving, or cancelling X"), and pragmatic/stylistic detectors (e.g., passive-aggressive tone, expressing doubt, making a promise).
+TASK_IDEA_PROMPT = """Generate {n} distinct, concrete binary text-detection task ideas in the area:
+"{domain}"
+
+Guidelines:
+- Make each task a realistic detector someone would deploy on incoming messages, emails, posts, or documents.
+- Mix single-concept detectors ("Detect when text expresses..."), specific intent detectors ("Detect when someone is asking to..."), stylistic/pragmatic detectors ("Detect when a message uses a sarcastic tone"), and compound disjunctive detectors ("Detect when text is about arranging, moving, or cancelling...").
+- Keep each idea crisp (1 sentence) and unambiguous so humans would strongly agree on +1 vs -1 labels.
 
 Return STRICT JSON:
-{{"ideas": ["short clear description of task 1", ...]}}
+{{"ideas": ["clear task idea 1", ...]}}
 """
 
-TASK_DATA_PROMPT = """You are creating high-quality training data for a binary text detector:
+TASK_DATA_PROMPT = """You are creating high-quality binary classification training data for a text detector:
 Task: "{idea}"
 
 Produce STRICT JSON with:
-1. "descriptions": 6 varied natural-language ways a user might describe this detector (imperative, question, short label, detailed rule, casual phrasing).
-2. "positives": {n_pos} diverse, natural texts that clearly match the task. Vary length, phrasing, and vocabulary—do NOT repeat the same keywords in every example.
-3. "hard_negatives": {n_hneg} adversarial near-miss texts that do NOT match the task, specifically designed to trick a keyword or topic matcher:
-   - Same topic/vocabulary but opposite intent or sentiment
-   - Negations ("not ...", "no need to ...")
-   - Talking ABOUT the concept in the abstract or past tense instead of exhibiting it
-   - Sarcasm or adjacent intents
+1. "descriptions": 6 varied natural-language ways a user might describe this detector:
+   - Imperative ("Detect when a piece of text ...")
+   - Casual user prompt ("Check if this message ...")
+   - Question ("Is this text ...?")
+   - Concise label/rule ("Text that ...")
+   - Detailed paraphrase with synonyms
+   - Short 3-8 word phrase
+2. "positives": {n_pos} diverse, natural texts that clearly match the task (+1).
+   - Vary length (5 to 35 words), tone, register, and vocabulary.
+   - CRITICAL: Do NOT repeat the same trigger keyword in every example; include implicit and paraphrased ways people express this in real life!
+3. "hard_negatives": {n_hneg} adversarial near-miss texts that do NOT match the task (-1), specifically crafted to defeat naive keyword/topic similarity:
+   - Same topic/keywords but opposite sentiment, intent, or outcome
+   - Explicit negations ("not ...", "no need to ...", "isn't ...")
+   - Talking ABOUT the concept in the abstract, past tense, or third person instead of exhibiting it
+   - Adjacent / closely related intents that fall outside the rule
+   - Sarcasm where relevant
 
 Return ONLY valid JSON:
 {{
@@ -91,8 +143,9 @@ def chat_json(
     model: str,
     api_key: str,
     base_url: str,
-    temperature: float = 0.8,
+    temperature: float = 0.85,
     timeout: int = 90,
+    max_retries: int = 4,
 ) -> dict:
     url = base_url.rstrip("/") + "/chat/completions"
     body = {
@@ -104,66 +157,130 @@ def chat_json(
             {"role": "user", "content": prompt},
         ],
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(body).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    content = data["choices"][0]["message"]["content"]
-    return json.loads(content)
+    encoded = json.dumps(body).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        try:
+            req = urllib.request.Request(url, data=encoded, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            content = data["choices"][0]["message"]["content"]
+            return json.loads(content)
+        except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, KeyError, TimeoutError) as exc:
+            last_exc = exc
+            wait_s = min(20.0, (1.5 ** attempt) + random.uniform(0.2, 0.8))
+            time.sleep(wait_s)
+    raise RuntimeError(f"chat_json failed after {max_retries} attempts: {last_exc}")
 
 
-def quality_gate_task(
-    embedder: SentenceTransformer,
-    positives: list[str],
-    hard_negatives: list[str],
-    text_prefix: str = "",
+def quality_gate_records_batched(
+    records: list[dict],
+    embed_model: str,
     min_cv_f1: float = 0.78,
-) -> tuple[bool, float, list[float], float]:
-    """Fit a 5-fold LinearSVC to verify the synthetic task is cleanly separable."""
-    texts = positives + hard_negatives
-    enc_texts = [text_prefix + t for t in texts] if text_prefix else texts
-    y = np.array([1] * len(positives) + [0] * len(hard_negatives), dtype=int)
-    X = embedder.encode(enc_texts, normalize_embeddings=True, show_progress_bar=False)
+    device: str = "cpu",
+) -> list[dict]:
+    """Batch-embed all texts once and fit 5-fold LinearSVC to gate & compute oracle (w*, b*)."""
+    from sentence_transformers import SentenceTransformer
 
-    n_splits = min(5, len(positives), len(hard_negatives))
-    if n_splits < 3:
-        return False, 0.0, [], 0.0
+    text_prefix, _ = get_prefixes(embed_model)
+    text_to_idx: dict[str, int] = {}
+    all_texts: list[str] = []
+    for rec in records:
+        for txt in rec["positives"] + rec["hard_negatives"]:
+            if txt not in text_to_idx:
+                text_to_idx[txt] = len(all_texts)
+                all_texts.append(txt)
 
-    skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
-    preds = np.zeros_like(y)
-    for tr, va in skf.split(X, y):
-        clf = LinearSVC(C=1.0, class_weight="balanced", dual="auto", max_iter=3000, random_state=42)
-        clf.fit(X[tr], y[tr])
-        preds[va] = clf.predict(X[va])
+    print(f"Batch-embedding {len(all_texts)} unique texts across {len(records)} tasks on {device}...")
+    embedder = SentenceTransformer(embed_model, device=device)
+    enc_inputs = [text_prefix + t for t in all_texts] if text_prefix else all_texts
+    X_all = embedder.encode(
+        enc_inputs,
+        batch_size=256 if device == "cuda" else 128,
+        normalize_embeddings=True,
+        show_progress_bar=True,
+    ).astype(np.float32)
 
-    cv_f1 = float(f1_score(y, preds, zero_division=0))
-    full_clf = LinearSVC(C=1.0, class_weight="balanced", dual="auto", max_iter=3000, random_state=42)
-    full_clf.fit(X, y)
-    w_star = full_clf.coef_[0].astype(np.float32).tolist()
-    b_star = float(full_clf.intercept_[0])
-    return (cv_f1 >= min_cv_f1), cv_f1, w_star, b_star
+    kept: list[dict] = []
+    cv_scores: list[float] = []
+    for rec in records:
+        p_idx = [text_to_idx[t] for t in rec["positives"]]
+        h_idx = [text_to_idx[t] for t in rec["hard_negatives"]]
+        n_splits = min(5, len(p_idx), len(h_idx))
+        if n_splits < 3:
+            continue
+
+        X = np.vstack([X_all[p_idx], X_all[h_idx]])
+        y = np.array([1] * len(p_idx) + [0] * len(h_idx), dtype=int)
+
+        skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
+        preds = np.zeros_like(y)
+        for tr, va in skf.split(X, y):
+            clf = LinearSVC(C=1.0, class_weight="balanced", dual="auto", max_iter=3000, random_state=42)
+            clf.fit(X[tr], y[tr])
+            preds[va] = clf.predict(X[va])
+
+        cv_f1 = float(f1_score(y, preds, zero_division=0))
+        cv_scores.append(cv_f1)
+        if cv_f1 < min_cv_f1:
+            continue
+
+        full_clf = LinearSVC(C=1.0, class_weight="balanced", dual="auto", max_iter=3000, random_state=42)
+        full_clf.fit(X, y)
+        rec_out = dict(rec)
+        rec_out["cv_f1"] = cv_f1
+        rec_out["embed_model"] = embed_model
+        rec_out["oracle_w"] = full_clf.coef_[0].astype(np.float32).tolist()
+        rec_out["oracle_b"] = float(full_clf.intercept_[0])
+        kept.append(rec_out)
+
+    mean_f1 = float(np.mean(cv_scores)) if cv_scores else 0.0
+    print(f"Quality gate complete: kept {len(kept)}/{len(records)} tasks (mean CV F1={mean_f1:.3f}, threshold={min_cv_f1})")
+    return kept
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate quality-gated synthetic tasks for instant-svm.")
     parser.add_argument("--output", type=Path, default=Path("data/synthetic_tasks.jsonl"))
-    parser.add_argument("--embed-model", default="BAAI/bge-base-en-v1.5")
+    parser.add_argument("--gate-input", type=Path, default=None, help="Run batched quality-gate pass on an existing raw JSONL")
+    parser.add_argument("--skip-quality-gate", action="store_true", help="Skip embedding quality gate during LLM generation")
+    parser.add_argument("--embed-model", default="intfloat/e5-base-v2")
     parser.add_argument("--llm-model", default="gpt-4o-mini")
     parser.add_argument("--base-url", default=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
     parser.add_argument("--num-tasks", type=int, default=100)
-    parser.add_argument("--n-pos", type=int, default=30)
-    parser.add_argument("--n-hneg", type=int, default=25)
+    parser.add_argument("--n-pos", type=int, default=24)
+    parser.add_argument("--n-hneg", type=int, default=20)
+    parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--min-cv-f1", type=float, default=0.78)
-    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
     args = parser.parse_args()
 
+    # Mode 1: Fast batched GPU/CPU quality-gate pass on an existing raw JSONL
+    if args.gate_input is not None:
+        raw_records = [
+            json.loads(line)
+            for line in args.gate_input.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        kept = quality_gate_records_batched(
+            raw_records,
+            embed_model=args.embed_model,
+            min_cv_f1=args.min_cv_f1,
+            device=args.device,
+        )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("w", encoding="utf-8") as fout:
+            for rec in kept:
+                fout.write(json.dumps(rec) + "\n")
+        print(f"Wrote {len(kept)} gated tasks to {args.output}")
+        return
+
+    # Mode 2: Concurrent LLM generation
     api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
         raise SystemExit("Set OPENAI_API_KEY (and optionally OPENAI_BASE_URL) to run synthetic generation.")
@@ -171,82 +288,119 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     existing_ideas: set[str] = set()
     if args.output.exists():
-        for line in args.output.read_text().splitlines():
+        for line in args.output.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                existing_ideas.add(json.loads(line).get("idea", "").lower())
+                existing_ideas.add(json.loads(line).get("idea", "").lower().strip())
         print(f"Resuming: found {len(existing_ideas)} existing tasks in {args.output}")
 
-    embedder = SentenceTransformer(args.embed_model, device=args.device)
-    text_prefix, _ = get_prefixes(args.embed_model)
-
-    # 1. Brainstorm task ideas across domains
+    # 1. Brainstorm task ideas concurrently across all seed domains
+    per_domain = max(3, int((args.num_tasks * 1.25) // len(SEED_DOMAINS)) + 2)
+    print(f"Brainstorming ~{per_domain} task ideas across {len(SEED_DOMAINS)} domains ({args.llm_model})...")
     ideas: list[tuple[str, str]] = []
-    per_domain = max(2, (args.num_tasks // len(SEED_DOMAINS)) + 2)
-    for domain in SEED_DOMAINS:
-        try:
-            resp = chat_json(
-                TASK_IDEA_PROMPT.format(n=per_domain, domain=domain),
-                model=args.llm_model,
-                api_key=api_key,
-                base_url=args.base_url,
-            )
-            for idea in resp.get("ideas", []):
-                if isinstance(idea, str) and idea.lower() not in existing_ideas:
-                    ideas.append((domain, idea.strip()))
-        except (urllib.error.URLError, json.JSONDecodeError, KeyError) as exc:
-            print(f"[warn] Idea generation failed for '{domain}': {exc}")
+    seen_ideas = set(existing_ideas)
+
+    def fetch_ideas(domain: str) -> list[tuple[str, str]]:
+        resp = chat_json(
+            TASK_IDEA_PROMPT.format(n=per_domain, domain=domain),
+            model=args.llm_model,
+            api_key=api_key,
+            base_url=args.base_url,
+            temperature=0.95,
+        )
+        out = []
+        for idea in resp.get("ideas", []):
+            if isinstance(idea, str) and len(idea.strip()) >= 10:
+                out.append((domain, idea.strip()))
+        return out
+
+    with ThreadPoolExecutor(max_workers=min(args.workers, len(SEED_DOMAINS))) as pool:
+        futs = {pool.submit(fetch_ideas, d): d for d in SEED_DOMAINS}
+        for fut in as_completed(futs):
+            dom = futs[fut]
+            try:
+                for d, idea in fut.result():
+                    key = idea.lower()
+                    if key not in seen_ideas:
+                        seen_ideas.add(key)
+                        ideas.append((d, idea))
+            except Exception as exc:
+                print(f"[warn] Idea generation failed for '{dom[:40]}': {exc}")
 
     random.shuffle(ideas)
     ideas = ideas[: args.num_tasks]
-    print(f"Generating data for {len(ideas)} candidate tasks...")
+    print(f"Collected {len(ideas)} unique candidate task ideas. Generating examples with {args.workers} workers...")
 
-    kept = 0
-    with args.output.open("a", encoding="utf-8") as fout:
-        for idx, (domain, idea) in enumerate(ideas, 1):
-            t0 = time.perf_counter()
-            try:
-                resp = chat_json(
-                    TASK_DATA_PROMPT.format(idea=idea, n_pos=args.n_pos, n_hneg=args.n_hneg),
-                    model=args.llm_model,
-                    api_key=api_key,
-                    base_url=args.base_url,
-                )
-                descriptions = [s.strip() for s in resp.get("descriptions", []) if isinstance(s, str) and s.strip()]
-                positives = list(dict.fromkeys(s.strip() for s in resp.get("positives", []) if isinstance(s, str) and s.strip()))
-                hard_negatives = list(dict.fromkeys(s.strip() for s in resp.get("hard_negatives", []) if isinstance(s, str) and s.strip()))
-            except (urllib.error.URLError, json.JSONDecodeError, KeyError) as exc:
-                print(f"[{idx}/{len(ideas)}] API/parse error for '{idea[:50]}': {exc}")
-                continue
+    def generate_one(item: tuple[str, str]) -> dict | None:
+        domain, idea = item
+        resp = chat_json(
+            TASK_DATA_PROMPT.format(idea=idea, n_pos=args.n_pos, n_hneg=args.n_hneg),
+            model=args.llm_model,
+            api_key=api_key,
+            base_url=args.base_url,
+            temperature=0.85,
+        )
+        descriptions = list(dict.fromkeys(
+            s.strip() for s in resp.get("descriptions", []) if isinstance(s, str) and len(s.strip()) >= 4
+        ))
+        positives = list(dict.fromkeys(
+            s.strip() for s in resp.get("positives", []) if isinstance(s, str) and len(s.strip()) >= 8
+        ))
+        hard_negatives = list(dict.fromkeys(
+            s.strip() for s in resp.get("hard_negatives", []) if isinstance(s, str) and len(s.strip()) >= 8
+        ))
+        pos_set = set(p.lower() for p in positives)
+        hard_negatives = [h for h in hard_negatives if h.lower() not in pos_set]
+        if len(descriptions) < 3 or len(positives) < 10 or len(hard_negatives) < 8:
+            return None
+        return {
+            "domain": domain,
+            "idea": idea,
+            "descriptions": descriptions,
+            "positives": positives,
+            "hard_negatives": hard_negatives,
+        }
 
-            if len(descriptions) < 2 or len(positives) < 10 or len(hard_negatives) < 10:
-                print(f"[{idx}/{len(ideas)}] Skipped (too few examples): {idea[:50]}")
-                continue
+    t0 = time.perf_counter()
+    write_lock = threading.Lock()
+    done_count = 0
+    saved_records: list[dict] = []
 
-            ok, cv_f1, w_star, b_star = quality_gate_task(
-                embedder, positives, hard_negatives, text_prefix=text_prefix, min_cv_f1=args.min_cv_f1
-            )
-            dt = time.perf_counter() - t0
-            status = "KEEP" if ok else "DROP"
-            print(f"[{idx}/{len(ideas)}] {status} (CV F1={cv_f1:.3f}, {dt:.1f}s): {idea[:65]}")
-            if not ok:
-                continue
+    raw_path = args.output if args.skip_quality_gate else args.output.with_suffix(".raw.jsonl")
+    with raw_path.open("a", encoding="utf-8") as fout:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futs = [pool.submit(generate_one, it) for it in ideas]
+            for fut in as_completed(futs):
+                done_count += 1
+                try:
+                    rec = fut.result()
+                except Exception as exc:
+                    if done_count <= 5 or done_count % 50 == 0:
+                        print(f"[{done_count}/{len(ideas)}] error: {exc}")
+                    continue
+                if rec is None:
+                    continue
+                with write_lock:
+                    fout.write(json.dumps(rec) + "\n")
+                    fout.flush()
+                    saved_records.append(rec)
+                if done_count % 25 == 0 or done_count == len(ideas):
+                    dt = time.perf_counter() - t0
+                    rate = done_count / max(dt, 1e-6)
+                    print(f"[{done_count}/{len(ideas)}] valid={len(saved_records)} | {dt:.1f}s ({rate:.1f} tasks/s)")
 
-            record = {
-                "domain": domain,
-                "idea": idea,
-                "descriptions": descriptions,
-                "positives": positives,
-                "hard_negatives": hard_negatives,
-                "cv_f1": cv_f1,
-                "embed_model": args.embed_model,
-                "oracle_w": w_star,
-                "oracle_b": b_star,
-            }
-            fout.write(json.dumps(record) + "\n")
-            fout.flush()
-            kept += 1
-
-    print(f"Done! Kept {kept}/{len(ideas)} quality-gated tasks in {args.output}")
+    if not args.skip_quality_gate:
+        kept = quality_gate_records_batched(
+            saved_records,
+            embed_model=args.embed_model,
+            min_cv_f1=args.min_cv_f1,
+            device=args.device,
+        )
+        with args.output.open("w", encoding="utf-8") as fout:
+            for rec in kept:
+                fout.write(json.dumps(rec) + "\n")
+        print(f"Done! Wrote {len(kept)} quality-gated tasks to {args.output}")
+    else:
+        print(f"Done! Wrote {len(saved_records)} raw tasks to {raw_path} (run --gate-input on GPU to quality-gate)")
 
 
 if __name__ == "__main__":
