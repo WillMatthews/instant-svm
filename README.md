@@ -76,6 +76,8 @@ All models below generate a 769-float `(w, b)` linear SVM **zero-shot in one for
 
 #### Sample Live Zero-Shot Stress-Test Outputs (`exp10`)
 
+See **[EXAMPLES.md](EXAMPLES.md)** for a full live showcase of **12 diverse zero-shot detectors** (happiness, `NOT happy` polarity flip, meeting logistics, passive-aggressive tone, phishing scams, hedging vs. facts, credential leaks, churn/refund risk, sarcasm, plot spoilers, promises, and sales buying intent — **0.892 mean ROC-AUC**, six at **1.000 AUC**).
+
 ```
 PROMPT: "Detect when a piece of text is happy"  (||w||=20.3, b=-2.04)
   [OK  ] pred=+1 score= +3.16 | I just got the job offer and I can't stop smiling!
@@ -162,6 +164,6 @@ python3 -m instant_svm.train \
 * `instant_svm/datasets_builder.py` — public multi-task + synthetic JSONL dataset loader with embedding caching & hard-negative mining
 * `instant_svm/train.py` — CPU/GPU training loop with balanced source sampling & compositional (disjunction/negation) augmentation
 * `instant_svm/data_gen.py` — concurrent OpenAI-compatible synthetic task & adversarial hard-negative generator with GPU LinearSVC quality gating
-* `instant_svm/demo.py` & `instant_svm/eval_stress.py` — zero-shot SVM generation CLI & qualitative stress test
+* `instant_svm/demo.py`, `instant_svm/eval_stress.py`, & `instant_svm/showcase.py` — zero-shot SVM generation CLI, stress test, and generator for `EXAMPLES.md`
 * `results/` — JSON metrics from all 9 GPU ablation runs (`exp1`–`exp10`)
 * `tests/test_pipeline.py` — fast offline smoke tests (`uv run python -m tests.test_pipeline`)
