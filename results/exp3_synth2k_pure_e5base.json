@@ -1,0 +1,82 @@
+{
+  "run_name": "exp3_synth2k_pure_e5base",
+  "best_step": 1750,
+  "config": {
+    "embed_model": "intfloat/e5-base-v2",
+    "backbone_model": "intfloat/e5-base-v2",
+    "target_dim": 768,
+    "hidden_mult": 2,
+    "dropout": 0.15,
+    "pooling": "mean",
+    "text_prefix": "passage: ",
+    "desc_prefix": "query: ",
+    "use_residual_w": true
+  },
+  "val_baselines": {
+    "naive_cos_t0": {
+      "f1": 0.5148692768186391,
+      "auc": 0.872533335551323,
+      "hn_acc": 0.0
+    },
+    "oracle_linear_svc": {
+      "f1": 0.9440836115316674,
+      "auc": 0.9940767599664853,
+      "hn_acc": 0.9621643571392314
+    }
+  },
+  "val_select": {
+    "f1": 0.9334220563170296,
+    "auc": 0.9895518279432999,
+    "hn_acc": 0.9734315516978832,
+    "w_cos": 0.4665742377989256
+  },
+  "val_public": null,
+  "ood": {
+    "ood_f1": 0.7907707504109058,
+    "ood_auc": 0.9469999999999998,
+    "ood_hn_acc": 0.8799999999999999,
+    "ood_naive_auc": 0.8724999999999998
+  },
+  "ood_rows": [
+    [
+      "happy",
+      "0.828",
+      "0.997",
+      "0.961",
+      "1.00",
+      "-4.80"
+    ],
+    [
+      "meeting_logistics",
+      "0.898",
+      "0.944",
+      "0.795",
+      "0.84",
+      "-5.09"
+    ],
+    [
+      "action_request",
+      "0.903",
+      "0.970",
+      "0.800",
+      "0.92",
+      "-4.94"
+    ],
+    [
+      "bug_report",
+      "0.867",
+      "0.870",
+      "0.627",
+      "0.76",
+      "-4.95"
+    ],
+    [
+      "urgency",
+      "0.865",
+      "0.955",
+      "0.771",
+      "0.88",
+      "-5.09"
+    ]
+  ]
+}
