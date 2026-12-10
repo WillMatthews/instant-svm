@@ -41,6 +41,8 @@ from instant_svm.datasets_builder import (
     MultiTaskBundle,
     PreEmbeddedTask,
     load_or_build_multitask_bundle,
+    load_or_build_synthetic_bundle,
+    merge_bundles,
 )
 from instant_svm.model import InstantSVMHypernet, compute_hypernet_loss
 from tasks_data import TASKS as OOD_TASKS
@@ -352,6 +354,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train InstantSVMHypernet (CPU PoC or GPU full run).")
     parser.add_argument("--embed-model", default="intfloat/e5-base-v2", help="Frozen text_embed model")
     parser.add_argument("--backbone-model", default=None, help="Hypernet text encoder (defaults to --embed-model)")
+    parser.add_argument("--synthetic-jsonl", type=Path, default=None, help="Optional synthetic tasks JSONL from data_gen.py")
+    parser.add_argument("--no-public", action="store_true", help="Train exclusively on --synthetic-jsonl without public datasets")
     parser.add_argument("--trainable-layers", type=int, default=2, help="Top transformer layers to unfreeze (-1 for all)")
     parser.add_argument("--max-per-class", type=int, default=60, help="Max examples embedded per public class")
     parser.add_argument("--steps", type=int, default=250, help="Number of optimizer steps")
@@ -385,12 +389,31 @@ def main() -> None:
     _, backbone_desc_prefix = get_prefixes(backbone_name)
 
     print(f"Device: {device} | Frozen text_embed: {args.embed_model} | Backbone: {backbone_name}")
-    bundle = load_or_build_multitask_bundle(
-        embed_model=args.embed_model,
-        text_prefix=text_prefix,
-        max_per_class=args.max_per_class,
-        device=args.device,
-        seed=args.seed,
+    if args.no_public and args.synthetic_jsonl is None:
+        raise SystemExit("--no-public requires --synthetic-jsonl")
+
+    bundle: MultiTaskBundle | None = None
+    if not args.no_public:
+        bundle = load_or_build_multitask_bundle(
+            embed_model=args.embed_model,
+            text_prefix=text_prefix,
+            max_per_class=args.max_per_class,
+            device=args.device,
+            seed=args.seed,
+        )
+    if args.synthetic_jsonl is not None:
+        synth_bundle = load_or_build_synthetic_bundle(
+            jsonl_path=args.synthetic_jsonl,
+            embed_model=args.embed_model,
+            text_prefix=text_prefix,
+            device=args.device,
+            seed=args.seed,
+        )
+        bundle = synth_bundle if bundle is None else merge_bundles(bundle, synth_bundle)
+    assert bundle is not None
+    print(
+        f"Active dataset: {len(bundle.train_tasks)} train tasks, {len(bundle.val_tasks)} unseen val tasks, "
+        f"embeddings={bundle.embeddings.shape}"
     )
     target_dim = bundle.embeddings.shape[1]
 

@@ -452,6 +452,239 @@ def load_or_build_multitask_bundle(
     )
 
 
+def load_or_build_synthetic_bundle(
+    jsonl_path: Path,
+    embed_model: str,
+    text_prefix: str = "",
+    cache_dir: Path = Path(".cache_multitask"),
+    val_fraction: float = 0.1,
+    device: str = "cpu",
+    seed: int = 42,
+) -> MultiTaskBundle:
+    """Load synthetic JSONL tasks (from `data_gen.py`), pre-embed & cache them."""
+    jsonl_path = Path(jsonl_path)
+    if not jsonl_path.exists():
+        raise FileNotFoundError(f"Synthetic JSONL not found: {jsonl_path}")
+
+    records = [json.loads(line) for line in jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not records:
+        raise ValueError(f"No task records found in {jsonl_path}")
+
+    stat = jsonl_path.stat()
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha1(
+        f"synth|{jsonl_path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|{embed_model}|{text_prefix}|{val_fraction}|{seed}".encode()
+    ).hexdigest()[:12]
+    emb_path = cache_dir / f"synth_{key}.npz"
+    meta_path = cache_dir / f"synth_{key}.json"
+
+    if emb_path.exists() and meta_path.exists():
+        print(f"Loading cached synthetic bundle from {emb_path}...")
+        npz = np.load(emb_path)
+        meta = json.loads(meta_path.read_text())
+
+        def unpack(items: list[dict], prefix: str) -> list[PreEmbeddedTask]:
+            return [
+                PreEmbeddedTask(
+                    task_id=it["task_id"],
+                    source=it["source"],
+                    kind=it["kind"],
+                    phrase=it["phrase"],
+                    descriptions=it["descriptions"],
+                    pos_indices=npz[f"{prefix}_{i}_pos"],
+                    hard_neg_indices=npz[f"{prefix}_{i}_hneg"],
+                    oracle_w=npz[f"{prefix}_{i}_w"],
+                    oracle_b=float(it["oracle_b"]),
+                )
+                for i, it in enumerate(items)
+            ]
+
+        return MultiTaskBundle(
+            embed_model=meta["embed_model"],
+            text_prefix=meta["text_prefix"],
+            embeddings=npz["embeddings"],
+            train_tasks=unpack(meta["train_tasks"], "tr"),
+            val_tasks=unpack(meta["val_tasks"], "va"),
+            train_pool_indices=npz["train_pool_indices"],
+            val_pool_indices=npz["val_pool_indices"],
+        )
+
+    # Deduplicate all texts across positives and explicit adversarial hard negatives
+    text_to_idx: dict[str, int] = {}
+    all_texts: list[str] = []
+    indexed_records: list[dict] = []
+
+    for idx, rec in enumerate(records):
+        descs = [d.strip() for d in rec.get("descriptions", []) if isinstance(d, str) and d.strip()]
+        pos = [t.strip() for t in rec.get("positives", []) if isinstance(t, str) and t.strip()]
+        hneg = [t.strip() for t in rec.get("hard_negatives", []) if isinstance(t, str) and t.strip()]
+        if not descs or len(pos) < 4 or len(hneg) < 4:
+            continue
+
+        pos_ids = []
+        for txt in pos:
+            if txt not in text_to_idx:
+                text_to_idx[txt] = len(all_texts)
+                all_texts.append(txt)
+            pos_ids.append(text_to_idx[txt])
+
+        hneg_ids = []
+        pos_set = set(pos_ids)
+        for txt in hneg:
+            if txt not in text_to_idx:
+                text_to_idx[txt] = len(all_texts)
+                all_texts.append(txt)
+            tid = text_to_idx[txt]
+            if tid not in pos_set:
+                hneg_ids.append(tid)
+
+        if not hneg_ids:
+            continue
+
+        indexed_records.append({
+            "task_id": f"synth:{idx}",
+            "source": "synthetic",
+            "kind": rec.get("domain", "synthetic"),
+            "phrase": rec.get("idea", descs[0]).strip(),
+            "descriptions": descs,
+            "pos_indices": np.array(sorted(set(pos_ids)), dtype=np.int64),
+            "hard_neg_indices": np.array(sorted(set(hneg_ids)), dtype=np.int64),
+            "saved_embed_model": rec.get("embed_model", ""),
+            "saved_oracle_w": rec.get("oracle_w"),
+            "saved_oracle_b": rec.get("oracle_b"),
+        })
+
+    if not indexed_records:
+        raise ValueError(f"No valid synthetic tasks after filtering in {jsonl_path}")
+
+    print(f"Embedding {len(all_texts)} unique synthetic texts ({len(indexed_records)} tasks) with {embed_model}...")
+    embedder = SentenceTransformer(embed_model, device=device)
+    enc_inputs = [text_prefix + txt for txt in all_texts] if text_prefix else all_texts
+    X = embedder.encode(
+        enc_inputs,
+        batch_size=128,
+        normalize_embeddings=True,
+        show_progress_bar=True,
+    ).astype(np.float32)
+
+    final_tasks: list[PreEmbeddedTask] = []
+    for item in indexed_records:
+        pos_idx = item["pos_indices"]
+        hneg_idx = item["hard_neg_indices"]
+        if (
+            item["saved_embed_model"] == embed_model
+            and item["saved_oracle_w"] is not None
+            and len(item["saved_oracle_w"]) == X.shape[1]
+        ):
+            w_star = np.asarray(item["saved_oracle_w"], dtype=np.float32)
+            b_star = float(item["saved_oracle_b"])
+        else:
+            X_svm = np.vstack([X[pos_idx], X[hneg_idx]])
+            y_svm = np.concatenate([np.ones(len(pos_idx), dtype=int), np.zeros(len(hneg_idx), dtype=int)])
+            clf = LinearSVC(C=1.0, class_weight="balanced", dual="auto", max_iter=3000, random_state=42)
+            clf.fit(X_svm, y_svm)
+            w_star = clf.coef_[0].astype(np.float32)
+            b_star = float(clf.intercept_[0])
+
+        final_tasks.append(
+            PreEmbeddedTask(
+                task_id=item["task_id"],
+                source=item["source"],
+                kind=item["kind"],
+                phrase=item["phrase"],
+                descriptions=item["descriptions"],
+                pos_indices=pos_idx,
+                hard_neg_indices=hneg_idx,
+                oracle_w=w_star,
+                oracle_b=b_star,
+            )
+        )
+
+    rng = random.Random(seed)
+    rng.shuffle(final_tasks)
+    n_val = max(1, int(len(final_tasks) * val_fraction)) if len(final_tasks) >= 5 else 0
+    val_tasks = final_tasks[:n_val]
+    train_tasks = final_tasks[n_val:]
+
+    train_pool = np.unique(
+        np.concatenate([np.concatenate([t.pos_indices, t.hard_neg_indices]) for t in train_tasks])
+    )
+    val_pool = (
+        np.unique(np.concatenate([np.concatenate([t.pos_indices, t.hard_neg_indices]) for t in val_tasks]))
+        if val_tasks
+        else train_pool.copy()
+    )
+
+    arrays: dict[str, np.ndarray] = {
+        "embeddings": X,
+        "train_pool_indices": train_pool,
+        "val_pool_indices": val_pool,
+    }
+    meta = {
+        "embed_model": embed_model,
+        "text_prefix": text_prefix,
+        "train_tasks": [],
+        "val_tasks": [],
+    }
+    for prefix, tlist, mkey in (("tr", train_tasks, "train_tasks"), ("va", val_tasks, "val_tasks")):
+        for i, task in enumerate(tlist):
+            arrays[f"{prefix}_{i}_pos"] = task.pos_indices
+            arrays[f"{prefix}_{i}_hneg"] = task.hard_neg_indices
+            arrays[f"{prefix}_{i}_w"] = task.oracle_w
+            meta[mkey].append({
+                "task_id": task.task_id,
+                "source": task.source,
+                "kind": task.kind,
+                "phrase": task.phrase,
+                "descriptions": task.descriptions,
+                "oracle_b": task.oracle_b,
+            })
+
+    np.savez_compressed(emb_path, **arrays)
+    meta_path.write_text(json.dumps(meta))
+    print(f"Cached synthetic bundle ({len(train_tasks)} train, {len(val_tasks)} val) to {emb_path}")
+
+    return MultiTaskBundle(
+        embed_model=embed_model,
+        text_prefix=text_prefix,
+        embeddings=X,
+        train_tasks=train_tasks,
+        val_tasks=val_tasks,
+        train_pool_indices=train_pool,
+        val_pool_indices=val_pool,
+    )
+
+
+def merge_bundles(a: MultiTaskBundle, b: MultiTaskBundle) -> MultiTaskBundle:
+    """Merge two pre-embedded MultiTaskBundles sharing the same frozen embed_model."""
+    if a.embed_model != b.embed_model:
+        raise ValueError(f"Cannot merge different embed models: {a.embed_model} vs {b.embed_model}")
+    offset = len(a.embeddings)
+
+    def shift(task: PreEmbeddedTask) -> PreEmbeddedTask:
+        return PreEmbeddedTask(
+            task_id=task.task_id,
+            source=task.source,
+            kind=task.kind,
+            phrase=task.phrase,
+            descriptions=task.descriptions,
+            pos_indices=task.pos_indices + offset,
+            hard_neg_indices=task.hard_neg_indices + offset,
+            oracle_w=task.oracle_w,
+            oracle_b=task.oracle_b,
+        )
+
+    return MultiTaskBundle(
+        embed_model=a.embed_model,
+        text_prefix=a.text_prefix,
+        embeddings=np.vstack([a.embeddings, b.embeddings]),
+        train_tasks=a.train_tasks + [shift(t) for t in b.train_tasks],
+        val_tasks=a.val_tasks + [shift(t) for t in b.val_tasks],
+        train_pool_indices=np.concatenate([a.train_pool_indices, b.train_pool_indices + offset]),
+        val_pool_indices=np.concatenate([a.val_pool_indices, b.val_pool_indices + offset]),
+    )
+
+
 if __name__ == "__main__":
     import argparse
     import os

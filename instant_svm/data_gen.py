@@ -37,6 +37,8 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.svm import LinearSVC
 
+from benchmark_separability import get_prefixes
+
 SEED_DOMAINS = [
     "workplace communication & calendar logistics",
     "emotions, tone, sarcasm, and interpersonal sentiment",
@@ -121,12 +123,14 @@ def quality_gate_task(
     embedder: SentenceTransformer,
     positives: list[str],
     hard_negatives: list[str],
+    text_prefix: str = "",
     min_cv_f1: float = 0.78,
 ) -> tuple[bool, float, list[float], float]:
     """Fit a 5-fold LinearSVC to verify the synthetic task is cleanly separable."""
     texts = positives + hard_negatives
+    enc_texts = [text_prefix + t for t in texts] if text_prefix else texts
     y = np.array([1] * len(positives) + [0] * len(hard_negatives), dtype=int)
-    X = embedder.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+    X = embedder.encode(enc_texts, normalize_embeddings=True, show_progress_bar=False)
 
     n_splits = min(5, len(positives), len(hard_negatives))
     if n_splits < 3:
@@ -173,6 +177,7 @@ def main() -> None:
         print(f"Resuming: found {len(existing_ideas)} existing tasks in {args.output}")
 
     embedder = SentenceTransformer(args.embed_model, device=args.device)
+    text_prefix, _ = get_prefixes(args.embed_model)
 
     # 1. Brainstorm task ideas across domains
     ideas: list[tuple[str, str]] = []
@@ -218,7 +223,7 @@ def main() -> None:
                 continue
 
             ok, cv_f1, w_star, b_star = quality_gate_task(
-                embedder, positives, hard_negatives, min_cv_f1=args.min_cv_f1
+                embedder, positives, hard_negatives, text_prefix=text_prefix, min_cv_f1=args.min_cv_f1
             )
             dt = time.perf_counter() - t0
             status = "KEEP" if ok else "DROP"
