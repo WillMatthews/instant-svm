@@ -9,6 +9,7 @@ __pycache__/
 .cache_multitask/
 checkpoints/
 data/*.jsonl
+data/*.jsonl.gz
 *.pt
 *.npz
 
