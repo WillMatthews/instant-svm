@@ -29,7 +29,7 @@ embedder. Two ideas make the approach work zero-shot. First, a
 \emph{residual direction prior} initialises $w_p$ at the prompt's own
 unit embedding and learns only the max-margin correction. Second,
 \emph{analytic cone-centering} removes the embedder's anisotropic mean from the bias
-in closed form, so a fixed threshold of $0$ transfers to unseen prompts. We train
+in closed form, which shifts the zero-shot operating point at $t=0$. We train
 the model end-to-end in function space on 2{,}000 LLM-generated tasks with
 adversarial hard negatives. On five held-out tasks it reaches
 $0.942$ ROC-AUC and $0.839$ F1 at $t=0$ with no labels and no calibration. This is $96\%$ of
@@ -122,9 +122,10 @@ $b'^\star = -w^\top(m-\mu)$, with
 $\lvert b'^\star\rvert \le \lVert w\rVert\,\lVert m-\mu\rVert$.
 Because every embedding lies in the cone, $\lVert m-\mu\rVert \ll \lVert\mu\rVert$.
 The prompt-dependent part of the bias is computed exactly, and what remains is a small,
-well-conditioned residual (Fig.~\ref{fig:cone}). Empirically, centering raises
-zero-shot F1 at $t=0$ from $0.741$ to $0.839$ while AUC stays about the same. The
-learned ranking was already correct; only the offset was miscalibrated.
+well-conditioned residual (Fig.~\ref{fig:cone}). Empirically the effect is on the operating
+point, not the ranking (Table~\ref{tab:cone}). With a fine-tuned encoder, centering raises OOD F1
+at $t=0$ by about 8 points over 3 seeds at unchanged AUC. It does so by recovering recall,
+and gives up part of the hard-negative rejection. With a frozen encoder it has no measurable effect.
 
 \begin{figure}[t]
   \centering
@@ -232,13 +233,53 @@ Oracle & supervised \texttt{LinearSVC} & 0.953 & 0.978 & 0.927 & 0.800\\
 \end{tabular}
 \end{table}
 
+\begin{table}[t]
+\centering\small
+\caption{Comparison with prior formulations, re-implemented on identical data, embedder and evaluation. Write a Classifier: ridge regression from $\vphi(p)$ to supervised $(w^\star,b^\star)$. Ba et al.-style: frozen encoder and MLP emitting $(w,b)$, trained end-to-end. Each indented row adds one component. Val = 200 held-out synthetic tasks; one seed per row.}
+\label{tab:prior}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Val F1 & Val AUC & OOD AUC & OOD F1@0 & OOD HN acc.\\
+\midrule
+NaiveCos & 0.516 & 0.858 & 0.872 & 0.615 & 0.000\\
+Write a Classifier~\cite{elhoseiny2013} & 0.774 & 0.944 & 0.896 & 0.641 & \textbf{0.872}\\
+Ba et al.-style~\cite{ba2015} & 0.838 & 0.959 & 0.908 & 0.809 & 0.560\\
+\quad + residual direction prior & 0.863 & 0.968 & 0.921 & 0.815 & 0.624\\
+\quad + cone-centering & 0.861 & 0.972 & 0.920 & 0.808 & 0.568\\
+\quad + fine-tuned prompt encoder (ours) & \textbf{0.929} & \textbf{0.989} & \textbf{0.943} & \textbf{0.825} & 0.800\\
+\midrule
+Supervised \texttt{LinearSVC} & 0.949 & 0.994 & 0.978 & 0.927 & 0.800\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Cone-centering with a fine-tuned encoder, mean $\pm$ s.d.\ over 3 seeds (each seed also re-draws the train/val split).}
+\label{tab:cone}
+\begin{tabular}{lrrrrr}
+\toprule
+ & Val F1 & Val HN acc. & OOD AUC & OOD F1@0 & OOD HN acc.\\
+\midrule
+with centering & \textbf{0.931}$\pm$0.006 & 0.942$\pm$0.013 & 0.937$\pm$0.008 & \textbf{0.814}$\pm$0.009 & 0.803$\pm$0.012\\
+without & 0.919$\pm$0.012 & \textbf{0.967}$\pm$0.008 & 0.940$\pm$0.002 & 0.737$\pm$0.025 & \textbf{0.912}$\pm$0.014\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Prior work.} Table~\ref{tab:prior} re-implements the two classic formulations in our setting.
+End-to-end training on classification outcomes beats regressing onto supervised SVM weights
+(val F1 0.838 vs.\ 0.774), even with the same frozen encoder. Fine-tuning the prompt encoder is the largest single gain
+(+0.07 val F1). Write a Classifier rejects unseen hard negatives best, since its weights are closest to the
+oracle (cosine 0.68 vs.\ 0.54), but it does so at the cost of recall.
+
 \textbf{Findings.}
 (i)~\emph{Data diversity dominates.} Public intent corpora, mostly assistant commands,
 yield 0.729 OOD AUC and even invert \texttt{action\_request} (0.351). Diverse synthetic tasks
 with hard negatives reach 0.947.
 (ii)~\emph{The prior beats scale} (exp3 vs.\ exp5).
-(iii)~\emph{Centering fixes calibration, not ranking}: F1 at $t=0$ rises by ten points
-at near-constant AUC (exp6 vs.\ exp10).
+(iii)~\emph{Centering moves the operating point, not the ranking}: $+8$ F1 at $t=0$, equal AUC,
+traded against hard-negative rejection (Table~\ref{tab:cone}).
 (iv)~The generated $w$ reaches cosine $0.54$ with the oracle normal on held-out
 tasks. The naive prompt direction reaches only ${\le}0.24$.
 (v)~On unseen synthetic tasks, zero-shot F1 is $0.928$, which is $97\%$ of the supervised ceiling ($0.953$).
@@ -254,14 +295,30 @@ $\vphi$-space, and tasks that are not linearly separable there (Table~\ref{tab:s
 cap performance. Training data is LLM-generated and inherits that model's biases.
 
 \section{Related work}
-Hypernetworks~\cite{ha2016} generate the weights of a target network from a conditioning input.
-Instruction-conditioned embedders~\cite{su2022instructor} change the \emph{embedding}
-per task. We instead keep $\vphi$ frozen and generate the \emph{classifier}, which
-lets one cached embedding index serve any number of detectors. Embedding anisotropy and
-mean-centering are well documented~\cite{ethayarajh2019,mu2018}. We exploit them
+\textbf{Predicting classifiers from text.} The core idea is not new. \emph{Write a Classifier}~\cite{elhoseiny2013}
+regressed linear visual classifiers from unstructured class descriptions, and Ba et al.~\cite{ba2015}
+predicted the weights of deep CNN classifiers from text. Text2Model~\cite{amosy2024} uses a hypernetwork
+to generate zero-shot classifiers from class descriptions for images, point clouds and actions.
+Hypernetworks~\cite{ha2016} conditioned on task instructions also generate parameter-efficient
+modules for language models~\cite{ivison2023hint,charakorn2025t2l}. Those modules
+adapt the LLM itself; ours replaces it at inference. Our contribution is a specific recipe for \emph{text} detectors
+over a \emph{frozen sentence embedder}. It has three parts: a same-family residual direction prior, an analytic
+bias correction for embedding anisotropy that shifts the zero-shot operating point, and function-space
+training on LLM-generated tasks with adversarial hard negatives.
+
+\textbf{Embeddings.} Instruction-conditioned embedders~\cite{su2022instructor} change the \emph{embedding}
+per task. We instead keep $\vphi$ frozen and generate the \emph{classifier}, so
+one cached embedding index serves any number of detectors. CLIP-style zero-shot classification,
+which scores by similarity to a text embedding, is our NaiveCos baseline. Embedding anisotropy and
+mean-centering are well documented~\cite{ethayarajh2019,mu2018}; we apply the correction
 analytically inside a generated bias term.
 
 \begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{elhoseiny2013} M.~Elhoseiny, B.~Saleh, A.~Elgammal. Write a Classifier: Zero-Shot Learning Using Purely Textual Descriptions. \emph{ICCV}, 2013.
+\bibitem{ba2015} J.~Ba, K.~Swersky, S.~Fidler, R.~Salakhutdinov. Predicting Deep Zero-Shot Convolutional Neural Networks using Textual Descriptions. \emph{ICCV}, 2015.
+\bibitem{amosy2024} O.~Amosy et al. Text2Model: Text-based Model Induction for Zero-shot Image Classification. \emph{Findings of EMNLP}, 2024.
+\bibitem{ivison2023hint} H.~Ivison et al. HINT: Hypernetwork Instruction Tuning for Efficient Zero- \& Few-Shot Generalisation. \emph{ACL}, 2023.
+\bibitem{charakorn2025t2l} R.~Charakorn et al. Text-to-LoRA: Instant Transformer Adaption. \emph{ICML}, 2025.
 \bibitem{ha2016} D.~Ha, A.~Dai, Q.~V.~Le. HyperNetworks. \emph{ICLR}, 2017.
 \bibitem{su2022instructor} H.~Su et al. One Embedder, Any Task: Instruction-Finetuned Text Embeddings. \emph{Findings of ACL}, 2023.
 \bibitem{ethayarajh2019} K.~Ethayarajh. How Contextual are Contextualized Word Representations? \emph{EMNLP}, 2019.

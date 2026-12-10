@@ -429,6 +429,7 @@ def main() -> None:
     parser.add_argument("--delta-reg", type=float, default=0.02, help="Trust-region L2 penalty on residual delta_w")
     parser.add_argument("--distill-weight", type=float, default=0.05)
     parser.add_argument("--cone-center", action="store_true", help="Analytically cancel frozen embedding cone mean w @ mu_bg")
+    parser.add_argument("--no-residual", action="store_true", help="Disable the residual direction prior (MLP emits w directly)")
     parser.add_argument("--loss-type", choices=("bce", "hinge", "hybrid"), default="hybrid")
     parser.add_argument("--disjunction-prob", type=float, default=0.20)
     parser.add_argument("--negation-prob", type=float, default=0.05)
@@ -519,7 +520,7 @@ def main() -> None:
         dropout=args.dropout,
         pooling=pooling,
         trainable_layers=trainable_layers,
-        use_residual_w=(backbone_name == args.embed_model),
+        use_residual_w=(backbone_name == args.embed_model) and not args.no_residual,
     ).to(device)
     if args.cone_center:
         bg_mean = bundle.embeddings[sampler.easy_pool].mean(axis=0).astype(np.float32)
