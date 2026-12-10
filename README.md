@@ -41,7 +41,7 @@ w_p = s\,\hat h_p + \Delta w_p, \qquad \hat h_p = h_p / \lVert h_p \rVert, \qqua
 b_p = b'_p - w_p^\top \mu \quad\Longrightarrow\quad f_p(x) = w_p^\top\big(\varphi(x) - \mu\big) + b'_p .
 ```
 
-This is exact and costs nothing at runtime, because $\mu$ folds into $b$. The head only has to predict a bias relative to the cone, so the threshold $t = 0$ transfers to unseen prompts.
+This is exact and costs nothing at runtime, because $\mu$ folds into $b$. The head only has to predict a bias relative to the cone. In practice this moves the zero-shot operating point rather than the ranking: over 3 seeds it adds about 8 points of F1 at $t = 0$ on unseen tasks, with unchanged AUC (see findings).
 
 <p align="center"><img src="docs/cone.svg" alt="Cone-centering geometry" width="100%"></p>
 
@@ -75,13 +75,29 @@ Here $\alpha_i$ balances the classes within each task, the squared hinge enforce
 
 *NaiveCos* scores by $\cos(\varphi(x), \varphi(p))$, the obvious baseline. The *oracle* is a `LinearSVC` trained with 5-fold supervision on the test task itself. On `happy`, the zero-shot model beats the oracle.
 
+**Against prior work.** "Predict a classifier from its description" is an old idea: [Write a Classifier](https://openaccess.thecvf.com/content_iccv_2013/papers/Elhoseiny_Write_a_Classifier_2013_ICCV_paper.pdf) (Elhoseiny et al., 2013) and [Ba et al. (2015)](https://arxiv.org/abs/1506.00511) did it for images. Below, both are re-implemented on the same data, embedder and evaluation, followed by our additions one at a time:
+
+| Method | Val F1 | Val AUC | OOD AUC | OOD F1 @ t=0 | OOD HN acc |
+|---|---:|---:|---:|---:|---:|
+| NaiveCos | 0.516 | 0.858 | 0.872 | 0.615 | 0.000 |
+| Write a Classifier: ridge from $\varphi(p)$ to supervised $(w^\star, b^\star)$ | 0.774 | 0.944 | 0.896 | 0.641 | **0.872** |
+| Ba et al.-style: frozen encoder, MLP → $(w, b)$, trained end-to-end | 0.838 | 0.959 | 0.908 | 0.809 | 0.560 |
+| + residual direction prior | 0.863 | 0.968 | 0.921 | 0.815 | 0.624 |
+| + cone-centering | 0.861 | 0.972 | 0.920 | 0.808 | 0.568 |
+| **+ fine-tuned prompt encoder (full model)** | **0.929** | **0.989** | **0.943** | **0.825** | 0.800 |
+| supervised `LinearSVC` (upper bound) | 0.949 | 0.994 | 0.978 | 0.927 | 0.800 |
+
+<sub>Val = 200 held-out synthetic tasks; OOD = the 5 tasks above. One seed per row; the full model reproduces `exp10` (0.942 OOD AUC). Script: [`instant_svm/baselines.py`](instant_svm/baselines.py); raw results in `results/cmp_*.json`.</sub>
+
+Training end-to-end on classification outcomes beats regressing onto SVM weights. Fine-tuning the prompt encoder is the largest single gain. Write a Classifier still rejects unseen hard negatives best, because its weights sit closest to the supervised SVM (cosine 0.68 vs our 0.54), but it pays for that in recall.
+
 **Findings**
 
 1. **Linear is enough.** On frozen `e5` embeddings, a single hyperplane matches an RBF-kernel SVM: 0.927 vs 0.933 F1. The task reduces to finding the right $(w, b)$.
 2. **The prompt is the wrong direction.** $\cos(w^\star, \varphi(p))$ is only +0.11 to +0.24. Naive cosine trails a linear SVM by 12–20 F1 points, even with an oracle threshold. The hypernet learns a rotation; the generated $w$ reaches cosine 0.54 with $w^\star$.
 3. **Adversarial synthetic tasks are the unlock.** Training on public intent datasets alone gives 0.729 OOD AUC. Training on 2k synthetic tasks with hard negatives gives 0.947.
 4. **The residual prior beats scale.** `e5-base` with the residual skip (0.947 AUC) outperforms the 3× larger `e5-large` without it (0.922).
-5. **Cone-centering fixes calibration.** It raises zero-shot F1 at $t = 0$ from 0.741 (`exp6`) to 0.839 (`exp10`) while AUC stays about the same (0.945 vs 0.942). This means the ranking was already right and only the bias was wrong.
+5. **Cone-centering moves the operating point, not the ranking.** With a fine-tuned encoder (3 seeds), it raises OOD F1 at $t = 0$ from 0.737 ± 0.025 to 0.814 ± 0.009 at unchanged AUC (0.940 vs 0.937). It does this by recovering recall and gives up some hard-negative rejection (0.912 → 0.803). With a frozen encoder it has no effect.
 
 <details>
 <summary><b>Full ablation (exp1–exp10)</b></summary>
@@ -155,7 +171,7 @@ uv run python -m instant_svm.eval_stress --checkpoint checkpoints/instant_svm_be
 ```bash
 export OPENAI_API_KEY=...
 uv run python -m instant_svm.data_gen --output data/synthetic_raw.jsonl \
-  --llm-model gpt-4o-mini --num-tasks 2000 --workers 30 --skip-quality-gate
+  --llm-model gpt-6-luna --num-tasks 2000 --workers 30 --skip-quality-gate
 
 uv run python -m instant_svm.data_gen --gate-input data/synthetic_raw.jsonl \
   --output data/synthetic_gated_2k.jsonl --embed-model intfloat/e5-base-v2 --device cuda
