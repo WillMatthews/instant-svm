@@ -89,7 +89,10 @@ class InstantSVMHypernet(nn.Module):
         self.pooling = pooling
 
         self.tokenizer = AutoTokenizer.from_pretrained(backbone_name)
-        self.encoder = AutoModel.from_pretrained(backbone_name)
+        try:
+            self.encoder = AutoModel.from_pretrained(backbone_name, use_kernels=False)
+        except TypeError:
+            self.encoder = AutoModel.from_pretrained(backbone_name)
         hidden_size = int(self.encoder.config.hidden_size)
 
         if trainable_layers is not None:
