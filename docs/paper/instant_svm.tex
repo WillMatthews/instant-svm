@@ -95,7 +95,7 @@ without it (0.947 vs.\ 0.922 OOD AUC).
 \subsection{Analytic cone-centering}
 Contrastive sentence embedders are strongly anisotropic. Their outputs occupy a
 narrow cone around a mean direction $\mu = \E_{x\sim\mathcal{B}}[\vphi(x)]$, where we
-estimate $\mu$ over a background corpus $\mathcal{B}$. For \texttt{e5-base-v2},
+estimate $\mu$ over $\mathcal{B}$, the texts of all synthetic training tasks. For \texttt{e5-base-v2},
 $\lVert\mu\rVert = 0.84$ on the unit sphere. We set
 \begin{equation}
   b_p = b'_p - w_p^\top\mu
@@ -130,7 +130,7 @@ and gives up part of the hard-negative rejection. With a frozen encoder it has n
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.8\linewidth]{fig/cone.pdf}
-  \caption{Embeddings live in a narrow cone with mean $\mu$. Left: a hyperplane anchored at the origin leaves the whole cone on one side, so every input is predicted $+1$. Right: anchoring at $\mu$ makes $t=0$ a meaningful operating point for every prompt.}
+  \caption{Embeddings live in a narrow cone with mean $\mu$. Left: a hyperplane through the origin ($b=0$, as in naive cosine scoring at $t=0$) leaves the whole cone on one side, so every input is predicted $+1$. Right: centring measures the bias from $\mu$, so the head predicts only the offset $b'$ and the prompt-dependent term $w^\top\mu$ is computed exactly.}
   \label{fig:cone}
 \end{figure}
 

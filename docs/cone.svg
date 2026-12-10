@@ -18,7 +18,7 @@
   </pattern>
 </defs>
 <rect x="1.5" y="1.5" width="897" height="397" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
-<rect x="24" y="24" width="195" height="24" fill="#111111"/><text x="31" y="40.5" class="chip">BEFORE — w·x + b′ = 0</text>
+<rect x="24" y="24" width="238" height="24" fill="#111111"/><text x="31" y="40.5" class="chip">UNCENTRED, b = 0 — w·x = 0</text>
 <clipPath id="clip0"><rect x="12" y="60" width="426" height="328"/></clipPath>
 <g clip-path="url(#clip0)"><polygon points="970.0,360.00000000000006 -830.0,359.99999999999994 -830.0,-540.0 970.0,-540.0" fill="url(#hatch)" opacity="0.55"/><line x1="970.0" y1="360.00000000000006" x2="-830.0" y2="359.99999999999994" stroke="#111111" stroke-width="4"/></g>
 <path d="M293.4982813293611,287.38100632188736 A235,235 0 0 0 86.39277132986943,125.57244818894131" fill="none" stroke="#7A7670" stroke-width="2" stroke-dasharray="3 5"/>
@@ -72,8 +72,8 @@
 <rect x="65" y="355" width="10" height="10" fill="#111111"/>
 <text x="60" y="386" text-anchor="start" class="m">0</text>
 <text x="153.778860956157" y="220.33218501283355" text-anchor="middle" class="m" style="font-size:20px">μ</text>
-<text x="426" y="376" text-anchor="end" class="lbl">cone on one side ⇒ all +1</text>
-<rect x="474" y="24" width="238" height="24" fill="#FF4F00"/><text x="481" y="40.5" class="chip">AFTER — w·(x − μ) + b′ = 0</text>
+<text x="426" y="376" text-anchor="end" class="lbl">all +1 (NaiveCos at t = 0)</text>
+<rect x="474" y="24" width="255" height="24" fill="#FF4F00"/><text x="481" y="40.5" class="chip">CENTRED — w·(x − μ) + b′ = 0</text>
 <clipPath id="clip1"><rect x="462" y="60" width="426" height="328"/></clipPath>
 <g clip-path="url(#clip1)"><polygon points="1565.778860956157,180.3321850128336 -234.22113904384298,180.3321850128335 -234.22113904384298,-719.6678149871666 1565.778860956157,-719.6678149871664" fill="url(#hatch)" opacity="0.55"/><line x1="1565.778860956157" y1="180.3321850128336" x2="-234.22113904384298" y2="180.3321850128335" stroke="#111111" stroke-width="4"/></g>
 <path d="M743.4982813293611,287.38100632188736 A235,235 0 0 0 536.3927713298694,125.57244818894131" fill="none" stroke="#7A7670" stroke-width="2" stroke-dasharray="3 5"/>
@@ -127,6 +127,6 @@
 <rect x="515" y="355" width="10" height="10" fill="#111111"/>
 <text x="510" y="386" text-anchor="start" class="m">0</text>
 <text x="603.778860956157" y="220.33218501283355" text-anchor="middle" class="m" style="font-size:20px">μ</text>
-<text x="876" y="376" text-anchor="end" class="lbl">t = 0 splits the cone</text>
+<text x="876" y="376" text-anchor="end" class="lbl">b′ is only the offset from μ</text>
 <line x1="450" y1="0" x2="450" y2="400" stroke="#111111" stroke-width="3"/>
 </svg>

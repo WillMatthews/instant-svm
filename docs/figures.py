@@ -86,7 +86,7 @@ def node(cx, cy, sym):
 # ── 1. pipeline ────────────────────────────────────────────────────────────────
 def pipeline() -> str:
     b = []
-    b.append(chip(30, 28, "01 / COMPILE — ONCE PER TASK — 7.6 ms"))
+    b.append(chip(30, 28, "01 / COMPILE — ONCE PER TASK — 7.6 ms GPU"))
     b.append(box(30, 72, 230, 70, "PROMPT", '"detect happy text"'))
     b.append(box(330, 72, 250, 70, "HYPERNET", "e5-base-v2 → (w, b)"))
     b.append(box(650, 72, 280, 70, "(w, b) ∈ ℝ⁷⁶⁹", "a standalone linear SVM", fill=ACCENT))
@@ -95,10 +95,10 @@ def pipeline() -> str:
 
     b.append(f'<line x1="30" y1="188" x2="930" y2="188" stroke="{INK}" stroke-width="2" stroke-dasharray="2 6"/>')
 
-    b.append(chip(30, 210, "02 / SCORE — NO LLM — 2.5M texts/s"))
+    b.append(chip(30, 210, "02 / SCORE — NO LLM"))
     b.append(box(30, 254, 170, 70, "TEXT", "x"))
     b.append(box(260, 254, 230, 70, "FROZEN EMBED", "φ(x) ∈ S⁷⁶⁷"))
-    b.append(box(550, 254, 230, 70, "w·φ(x) + b", "one dot product", dark=False))
+    b.append(box(550, 254, 230, 70, "w·φ(x) + b", "dot product · 2.5M/s", dark=False))
     b.append(box(840, 254, 90, 70, '<tspan style="font-size:22px">±1</tspan>', "", fill=INK, dark=True))
     b.append(line([(200 + SH, 289), (252, 289)]))
     b.append(line([(490 + SH, 289), (542, 289)]))
@@ -150,7 +150,7 @@ def hypernet() -> str:
 
     # annotations
     b.append(label(30, 412, "step 0: Δw = 0  ⇒  w = s·ĥ  (start on the prompt's own direction)", cls="s", anchor="start"))
-    b.append(label(30, 436, "μ = E[φ(x)] over background text, ‖μ‖ = 0.84  (the e5 anisotropy cone)", cls="s", anchor="start"))
+    b.append(label(30, 436, "μ = E[φ(x)] over the training texts, ‖μ‖ = 0.84  (the e5 anisotropy cone)", cls="s", anchor="start"))
     return doc(1010, 480, "\n".join(b))
 
 
@@ -178,7 +178,7 @@ def cone() -> str:
             return O[0] + x, O[1] - y
 
         s = []
-        tag = "AFTER — w·(x − μ) + b′ = 0" if centered else "BEFORE — w·x + b′ = 0"
+        tag = "CENTRED — w·(x − μ) + b′ = 0" if centered else "UNCENTRED, b = 0 — w·x = 0"
         s.append(chip(ox_off + 24, 24, tag, fill=ACCENT if centered else INK))
 
         # hyperplane: points p with w·(p - c) = 0, c = μ (after) or origin (before)
@@ -222,7 +222,7 @@ def cone() -> str:
         s.append(label(O[0] - 10, O[1] + 26, "0", cls="m", anchor="start"))
         s.append(label(mx - 62, my + 40, "μ", cls="m", extra=' style="font-size:20px"'))
 
-        verdict = "t = 0 splits the cone" if centered else "cone on one side ⇒ all +1"
+        verdict = "b′ is only the offset from μ" if centered else "all +1 (NaiveCos at t = 0)"
         s.append(label(ox_off + pw - 24, ph - 24, verdict, cls="lbl", anchor="end"))
         return "\n".join(s)
 

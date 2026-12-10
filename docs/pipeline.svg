@@ -18,7 +18,7 @@
   </pattern>
 </defs>
 <rect x="1.5" y="1.5" width="957" height="349" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
-<rect x="30" y="28" width="332" height="24" fill="#111111"/><text x="37" y="44.5" class="chip">01 / COMPILE — ONCE PER TASK — 7.6 ms</text>
+<rect x="30" y="28" width="367" height="24" fill="#111111"/><text x="37" y="44.5" class="chip">01 / COMPILE — ONCE PER TASK — 7.6 ms GPU</text>
 <rect x="36" y="78" width="230" height="70" fill="#111111"/>
 <rect x="30" y="72" width="230" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
 <text x="145.0" y="103.0" text-anchor="middle" class="t">PROMPT</text>
@@ -34,7 +34,7 @@
 <path d="M266,107 L322,107" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
 <path d="M586,107 L642,107" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
 <line x1="30" y1="188" x2="930" y2="188" stroke="#111111" stroke-width="2" stroke-dasharray="2 6"/>
-<rect x="30" y="210" width="306" height="24" fill="#111111"/><text x="37" y="226.5" class="chip">02 / SCORE — NO LLM — 2.5M texts/s</text>
+<rect x="30" y="210" width="177" height="24" fill="#111111"/><text x="37" y="226.5" class="chip">02 / SCORE — NO LLM</text>
 <rect x="36" y="260" width="170" height="70" fill="#111111"/>
 <rect x="30" y="254" width="170" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
 <text x="115.0" y="285.0" text-anchor="middle" class="t">TEXT</text>
@@ -46,7 +46,7 @@
 <rect x="556" y="260" width="230" height="70" fill="#111111"/>
 <rect x="550" y="254" width="230" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
 <text x="665.0" y="285.0" text-anchor="middle" class="t">w·φ(x) + b</text>
-<text x="665.0" y="304.0" text-anchor="middle" class="s">one dot product</text>
+<text x="665.0" y="304.0" text-anchor="middle" class="s">dot product · 2.5M/s</text>
 <rect x="846" y="260" width="90" height="70" fill="#111111"/>
 <rect x="840" y="254" width="90" height="70" fill="#111111" stroke="#111111" stroke-width="3"/>
 <text x="885.0" y="294.0" text-anchor="middle" class="t inv"><tspan style="font-size:22px">±1</tspan></text>

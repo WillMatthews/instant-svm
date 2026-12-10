@@ -64,5 +64,5 @@
 <text x="910.0" y="416.0" text-anchor="middle" class="t">b</text>
 <text x="910.0" y="435.0" text-anchor="middle" class="s" style="fill:#2a2a2a">∈ ℝ</text>
 <text x="30" y="412" text-anchor="start" class="s">step 0: Δw = 0  ⇒  w = s·ĥ  (start on the prompt's own direction)</text>
-<text x="30" y="436" text-anchor="start" class="s">μ = E[φ(x)] over background text, ‖μ‖ = 0.84  (the e5 anisotropy cone)</text>
+<text x="30" y="436" text-anchor="start" class="s">μ = E[φ(x)] over the training texts, ‖μ‖ = 0.84  (the e5 anisotropy cone)</text>
 </svg>

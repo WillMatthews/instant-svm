@@ -35,7 +35,7 @@ f_p(x) \;=\; w_p^\top \varphi(x) + b_p, \qquad (w_p, b_p) = H_\theta(p).
 w_p = s\,\hat h_p + \Delta w_p, \qquad \hat h_p = h_p / \lVert h_p \rVert, \qquad \Delta w_p \equiv 0 \text{ at init.}
 ```
 
-**Analytic cone-centering.** `e5` embeddings are strongly anisotropic. They occupy a narrow cone with background mean $\mu$, $\lVert\mu\rVert = 0.84$ on the unit sphere. A correct bias must cancel $w_p^\top\mu$, which differs for every prompt and is hard to regress. We remove it in closed form:
+**Analytic cone-centering.** `e5` embeddings are strongly anisotropic. They occupy a narrow cone with mean $\mu$ (estimated over the training texts), $\lVert\mu\rVert = 0.84$ on the unit sphere. A correct bias must cancel $w_p^\top\mu$, which differs for every prompt and is hard to regress. We remove it in closed form:
 
 ```math
 b_p = b'_p - w_p^\top \mu \quad\Longrightarrow\quad f_p(x) = w_p^\top\big(\varphi(x) - \mu\big) + b'_p .
