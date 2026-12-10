@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="480" viewBox="0 0 1010 480">
+<defs>
+  <style>
+    text { font-family: 'JetBrains Mono','IBM Plex Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace; fill: #111111; }
+    .t { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+    .s { font-size: 12px; fill: #7A7670; }
+    .m { font-size: 16px; font-weight: 700; }
+    .lbl { font-size: 13px; font-weight: 700; }
+    .chip { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; fill: #F4F1EA; }
+    .inv { fill: #F4F1EA; }
+  </style>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#111111"/>
+  </marker>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="8" height="8" fill="#F4F1EA"/>
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#FF4F00" stroke-width="2.5"/>
+  </pattern>
+</defs>
+<rect x="1.5" y="1.5" width="1007" height="477" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<rect x="30" y="28" width="401" height="24" fill="#111111"/><text x="37" y="44.5" class="chip">HYPERNET — RESIDUAL DIRECTION + ANALYTIC BIAS</text>
+<rect x="36" y="191" width="120" height="60" fill="#111111"/>
+<rect x="30" y="185" width="120" height="60" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="90.0" y="220.0" text-anchor="middle" class="t">PROMPT</text>
+<rect x="196" y="181" width="170" height="80" fill="#111111"/>
+<rect x="190" y="175" width="170" height="80" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="275.0" y="211.0" text-anchor="middle" class="t">ENCODER</text>
+<text x="275.0" y="230.0" text-anchor="middle" class="s">e5-base-v2, fine-tuned</text>
+<path d="M156,215 L182,215" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M366,215 L400,215" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter"/>
+<rect x="395" y="210" width="10" height="10" fill="#111111"/>
+<text x="384" y="205" text-anchor="middle" class="m">h</text>
+<path d="M400,215 L400,120 L432,120" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="446" y="96" width="160" height="60" fill="#111111"/>
+<rect x="440" y="90" width="160" height="60" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="520.0" y="116.0" text-anchor="middle" class="t">h / ‖h‖</text>
+<text x="520.0" y="135.0" text-anchor="middle" class="s">unit prompt dir.</text>
+<path d="M606,120 L632,120" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="646" y="101" width="70" height="50" fill="#111111"/>
+<rect x="640" y="95" width="70" height="50" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="675.0" y="125.0" text-anchor="middle" class="t">× s</text>
+<path d="M716,120 L751,120" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<circle cx="770" cy="120" r="17" fill="#F4F1EA" stroke="#111111" stroke-width="3"/><text x="770" y="126" text-anchor="middle" class="m" style="font-size:20px">+</text>
+<path d="M400,215 L400,310 L432,310" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="446" y="276" width="270" height="80" fill="#111111"/>
+<rect x="440" y="270" width="270" height="80" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="575.0" y="306.0" text-anchor="middle" class="t">LN → MLP</text>
+<text x="575.0" y="325.0" text-anchor="middle" class="s">768 → 384 → 769 · zero-init</text>
+<path d="M716,295 L770,295 L770,141" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<text x="782" y="225" text-anchor="start" class="m">Δw</text>
+<path d="M787,120 L842,120" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="856" y="96" width="120" height="60" fill="#111111"/>
+<rect x="850" y="90" width="120" height="60" fill="#FF4F00" stroke="#111111" stroke-width="3"/>
+<text x="910.0" y="116.0" text-anchor="middle" class="t">w</text>
+<text x="910.0" y="135.0" text-anchor="middle" class="s" style="fill:#2a2a2a">∈ ℝ⁷⁶⁸</text>
+<path d="M716,330 L891,330" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<text x="760" y="322" text-anchor="middle" class="m">b′</text>
+<circle cx="910" cy="330" r="17" fill="#F4F1EA" stroke="#111111" stroke-width="3"/><text x="910" y="336" text-anchor="middle" class="m" style="font-size:20px">−</text>
+<path d="M910,156 L910,311" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<text x="922" y="240" text-anchor="start" class="m">w·μ</text>
+<path d="M910,347 L910,382" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="856" y="396" width="120" height="60" fill="#111111"/>
+<rect x="850" y="390" width="120" height="60" fill="#FF4F00" stroke="#111111" stroke-width="3"/>
+<text x="910.0" y="416.0" text-anchor="middle" class="t">b</text>
+<text x="910.0" y="435.0" text-anchor="middle" class="s" style="fill:#2a2a2a">∈ ℝ</text>
+<text x="30" y="412" text-anchor="start" class="s">step 0: Δw = 0  ⇒  w = s·ĥ  (start on the prompt's own direction)</text>
+<text x="30" y="436" text-anchor="start" class="s">μ = E[φ(x)] over background text, ‖μ‖ = 0.84  (the e5 anisotropy cone)</text>
+</svg>

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+<defs>
+  <style>
+    text { font-family: 'JetBrains Mono','IBM Plex Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace; fill: #111111; }
+    .t { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+    .s { font-size: 12px; fill: #7A7670; }
+    .m { font-size: 16px; font-weight: 700; }
+    .lbl { font-size: 13px; font-weight: 700; }
+    .chip { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; fill: #F4F1EA; }
+    .inv { fill: #F4F1EA; }
+  </style>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#111111"/>
+  </marker>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="8" height="8" fill="#F4F1EA"/>
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#FF4F00" stroke-width="2.5"/>
+  </pattern>
+</defs>
+<rect x="1.5" y="1.5" width="897" height="397" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<rect x="24" y="24" width="195" height="24" fill="#111111"/><text x="31" y="40.5" class="chip">BEFORE — w·x + b′ = 0</text>
+<clipPath id="clip0"><rect x="12" y="60" width="426" height="328"/></clipPath>
+<g clip-path="url(#clip0)"><polygon points="970.0,360.00000000000006 -830.0,359.99999999999994 -830.0,-540.0 970.0,-540.0" fill="url(#hatch)" opacity="0.55"/><line x1="970.0" y1="360.00000000000006" x2="-830.0" y2="359.99999999999994" stroke="#111111" stroke-width="4"/></g>
+<path d="M293.4982813293611,287.38100632188736 A235,235 0 0 0 86.39277132986943,125.57244818894131" fill="none" stroke="#7A7670" stroke-width="2" stroke-dasharray="3 5"/>
+<rect x="222.24576689167347" y="170.83905317185415" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="218.84235700261868" cy="183.88282567372124" r="5" fill="#111111"/>
+<circle cx="239.845987727046" cy="201.94073519004257" r="5" fill="#111111"/>
+<rect x="175.01860863713006" y="140.6473666702668" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="176.59592950136943" y="144.2364567339547" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="198.3930049188027" y="158.3849256168795" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="270.3816557082588" cy="215.62857465161218" r="5" fill="#111111"/>
+<rect x="197.03322731545938" y="152.2113953273799" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="241.38625463790262" cy="237.63565682940458" r="5" fill="#111111"/>
+<circle cx="236.16085267216405" cy="203.22675917196395" r="5" fill="#111111"/>
+<rect x="199.5051035851928" y="163.08415628558575" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="187.84679123019174" y="165.293372643007" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="202.93197454387484" y="157.9625493072939" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="246.37267079616163" y="170.04463724197805" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="200.56017791700376" y="142.85484768488584" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="226.17179344034076" cy="198.51766179058689" r="5" fill="#111111"/>
+<circle cx="224.2734889095143" cy="184.70978904649462" r="5" fill="#111111"/>
+<rect x="190.82075320337032" y="152.41449768681096" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="219.3057675612064" cy="196.24476112330274" r="5" fill="#111111"/>
+<rect x="237.15430354006787" y="170.843204847928" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="241.13244423483013" cy="193.98511865181325" r="5" fill="#111111"/>
+<circle cx="189.2686834229879" cy="182.14483164579482" r="5" fill="#111111"/>
+<rect x="219.2892487379027" y="154.128548594721" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="264.65975176925946" cy="236.56271093503938" r="5" fill="#111111"/>
+<circle cx="210.79237607223976" cy="186.34561545219316" r="5" fill="#111111"/>
+<rect x="193.04698062384657" y="158.98997656655735" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="265.0186143047865" cy="209.0884683013699" r="5" fill="#111111"/>
+<rect x="194.63386323451513" y="143.29490943908874" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="162.52400247172304" y="135.6296476133976" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="199.991120381996" cy="186.4788231485012" r="5" fill="#111111"/>
+<rect x="185.01059601986435" y="162.98324044198046" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="216.54761701800223" cy="199.5629990875217" r="5" fill="#111111"/>
+<circle cx="237.57617714106883" cy="206.03981803752984" r="5" fill="#111111"/>
+<rect x="153.74959869856644" y="168.48340522154612" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="258.3302538560405" cy="213.90799361244507" r="5" fill="#111111"/>
+<rect x="163.649931660927" y="132.8169807879258" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="236.57579752342997" cy="249.77090310164257" r="5" fill="#111111"/>
+<rect x="192.32805381617277" y="169.86704466755455" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="257.4186322787001" cy="196.54484121368722" r="5" fill="#111111"/>
+<rect x="173.67570609498125" y="144.15845998426406" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="205.35959110246202" y="158.99165323855243" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="158.14473349484672" y="129.8392278209246" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="196.98261630303458" y="151.36182712365866" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="272.7406556519325" cy="208.74845489676892" r="5" fill="#111111"/>
+<rect x="181.40225001530425" y="142.36082549772632" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="260.131838314451" cy="237.5909588131846" r="5" fill="#111111"/>
+<path d="M70,360 L210.85356915355172,186.63627104168734" fill="none" stroke="#111111" stroke-width="2.5" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="65" y="355" width="10" height="10" fill="#111111"/>
+<text x="60" y="386" text-anchor="start" class="m">0</text>
+<text x="153.778860956157" y="220.33218501283355" text-anchor="middle" class="m" style="font-size:20px">μ</text>
+<text x="426" y="376" text-anchor="end" class="lbl">cone on one side ⇒ all +1</text>
+<rect x="474" y="24" width="238" height="24" fill="#FF4F00"/><text x="481" y="40.5" class="chip">AFTER — w·(x − μ) + b′ = 0</text>
+<clipPath id="clip1"><rect x="462" y="60" width="426" height="328"/></clipPath>
+<g clip-path="url(#clip1)"><polygon points="1565.778860956157,180.3321850128336 -234.22113904384298,180.3321850128335 -234.22113904384298,-719.6678149871666 1565.778860956157,-719.6678149871664" fill="url(#hatch)" opacity="0.55"/><line x1="1565.778860956157" y1="180.3321850128336" x2="-234.22113904384298" y2="180.3321850128335" stroke="#111111" stroke-width="4"/></g>
+<path d="M743.4982813293611,287.38100632188736 A235,235 0 0 0 536.3927713298694,125.57244818894131" fill="none" stroke="#7A7670" stroke-width="2" stroke-dasharray="3 5"/>
+<rect x="672.2457668916735" y="170.83905317185415" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="668.8423570026187" cy="183.88282567372124" r="5" fill="#111111"/>
+<circle cx="689.845987727046" cy="201.94073519004257" r="5" fill="#111111"/>
+<rect x="625.01860863713" y="140.6473666702668" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="626.5959295013695" y="144.2364567339547" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="648.3930049188027" y="158.3849256168795" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="720.3816557082588" cy="215.62857465161218" r="5" fill="#111111"/>
+<rect x="647.0332273154594" y="152.2113953273799" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="691.3862546379027" cy="237.63565682940458" r="5" fill="#111111"/>
+<circle cx="686.1608526721641" cy="203.22675917196395" r="5" fill="#111111"/>
+<rect x="649.5051035851928" y="163.08415628558575" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="637.8467912301917" y="165.293372643007" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="652.9319745438748" y="157.9625493072939" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="696.3726707961616" y="170.04463724197805" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="650.5601779170038" y="142.85484768488584" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="676.1717934403407" cy="198.51766179058689" r="5" fill="#111111"/>
+<circle cx="674.2734889095143" cy="184.70978904649462" r="5" fill="#111111"/>
+<rect x="640.8207532033704" y="152.41449768681096" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="669.3057675612064" cy="196.24476112330274" r="5" fill="#111111"/>
+<rect x="687.1543035400679" y="170.843204847928" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="691.1324442348301" cy="193.98511865181325" r="5" fill="#111111"/>
+<circle cx="639.2686834229879" cy="182.14483164579482" r="5" fill="#111111"/>
+<rect x="669.2892487379027" y="154.128548594721" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="714.6597517692594" cy="236.56271093503938" r="5" fill="#111111"/>
+<circle cx="660.7923760722398" cy="186.34561545219316" r="5" fill="#111111"/>
+<rect x="643.0469806238466" y="158.98997656655735" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="715.0186143047865" cy="209.0884683013699" r="5" fill="#111111"/>
+<rect x="644.6338632345152" y="143.29490943908874" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="612.5240024717231" y="135.6296476133976" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="649.991120381996" cy="186.4788231485012" r="5" fill="#111111"/>
+<rect x="635.0105960198644" y="162.98324044198046" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="666.5476170180023" cy="199.5629990875217" r="5" fill="#111111"/>
+<circle cx="687.5761771410688" cy="206.03981803752984" r="5" fill="#111111"/>
+<rect x="603.7495986985664" y="168.48340522154612" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="708.3302538560405" cy="213.90799361244507" r="5" fill="#111111"/>
+<rect x="613.649931660927" y="132.8169807879258" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="686.57579752343" cy="249.77090310164257" r="5" fill="#111111"/>
+<rect x="642.3280538161728" y="169.86704466755455" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="707.4186322787001" cy="196.54484121368722" r="5" fill="#111111"/>
+<rect x="623.6757060949813" y="144.15845998426406" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="655.359591102462" y="158.99165323855243" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="608.1447334948467" y="129.8392278209246" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<rect x="646.9826163030345" y="151.36182712365866" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="722.7406556519325" cy="208.74845489676892" r="5" fill="#111111"/>
+<rect x="631.4022500153043" y="142.36082549772632" width="10" height="10" fill="#FF4F00" stroke="#111111" stroke-width="1.5"/>
+<circle cx="710.131838314451" cy="237.5909588131846" r="5" fill="#111111"/>
+<path d="M520,360 L660.8535691535518,186.63627104168734" fill="none" stroke="#111111" stroke-width="2.5" stroke-linejoin="miter" marker-end="url(#a)"/>
+<rect x="515" y="355" width="10" height="10" fill="#111111"/>
+<text x="510" y="386" text-anchor="start" class="m">0</text>
+<text x="603.778860956157" y="220.33218501283355" text-anchor="middle" class="m" style="font-size:20px">μ</text>
+<text x="876" y="376" text-anchor="end" class="lbl">t = 0 splits the cone</text>
+<line x1="450" y1="0" x2="450" y2="400" stroke="#111111" stroke-width="3"/>
+</svg>

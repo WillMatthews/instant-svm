@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\vphi}{\varphi}
+
+\title{\textbf{instant-svm}: Compiling Natural-Language Task Descriptions\\into Calibrated Linear SVMs in One Forward Pass}
+\author{Will Matthews}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a hypernetwork that maps a natural-language task description $p$ to the
+parameters $(w_p, b_p)\in\R^{769}$ of a linear classifier over a frozen sentence
+embedder. Two ideas make the approach work zero-shot. First, a
+\emph{residual direction prior} initialises $w_p$ at the prompt's own
+unit embedding and learns only the max-margin correction. Second,
+\emph{analytic cone-centering} removes the embedder's anisotropic mean from the bias
+in closed form, so a fixed threshold of $0$ transfers to unseen prompts. We train
+the model end-to-end in function space on 2{,}000 LLM-generated tasks with
+adversarial hard negatives. On five held-out tasks it reaches
+$0.942$ ROC-AUC and $0.839$ F1 at $t=0$ with no labels and no calibration. This is $96\%$ of
+the AUC of a supervised \texttt{LinearSVC} trained on the test task itself.
+Compiling a classifier takes $7.6$\,ms. Applying it is a single dot product
+(${\sim}2.5$M texts/s), and the full model trains in $52$\,s on one GPU.
+\end{abstract}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{fig/pipeline.pdf}
+  \caption{Compile once, score forever. The hypernetwork runs once per task; inference afterwards uses only the frozen embedder and a dot product.}
+  \label{fig:pipeline}
+\end{figure}
+
+\section{Introduction}
+Teams often need many cheap binary text detectors (\emph{is this a phishing attempt?},
+\emph{is this a meeting request?}) that run over large streams. An LLM classifier is
+accurate but costly per item. A trained classifier is cheap per item but needs labelled
+data for each task. A middle path is to embed the description and threshold cosine
+similarity. This is unreliable for two reasons.
+
+\begin{enumerate}
+  \item \textbf{Wrong direction.} On frozen \texttt{e5-base-v2}, the cosine between the
+  optimal SVM normal $w^\star$ and the description embedding $\vphi(p)$ is only
+  $+0.11$ to $+0.24$ (Table~\ref{tab:sep}). The semantics of a task description and
+  the decision boundary of the task are different objects.
+  \item \textbf{No threshold.} Raw similarities have no universal operating point. With
+  $t=0$, naive cosine reaches F1 $0.615$ and \emph{zero} accuracy on hard negatives.
+\end{enumerate}
+
+Linear separability is not the bottleneck. A linear SVM on frozen \texttt{e5}
+embeddings reaches F1 $0.927$, against $0.933$ for an RBF kernel. The problem therefore reduces to
+\emph{predicting} the right hyperplane, $p \mapsto (w_p, b_p)$, which is what we learn.
+
+\section{Method}
+
+\subsection{Setup}
+Let $\vphi:\text{text}\to\mathbb{S}^{d-1}$ be a frozen, $\ell_2$-normalised embedder
+($d=768$). A hypernetwork $H_\theta$ produces
+\begin{equation}
+  f_p(x) = w_p^\top \vphi(x) + b_p, \qquad (w_p, b_p) = H_\theta(p),
+\end{equation}
+and predicts $\hat y = \operatorname{sign} f_p(x)$. The output is a standalone
+769-float artifact. After compilation, $H_\theta$ is no longer needed.
+
+\subsection{Residual direction prior}
+$H_\theta$ encodes $p$ with a transformer of the same family as $\vphi$
+(\texttt{e5-base-v2}, mean pooling, fully fine-tuned), giving $h_p\in\R^d$.
+Because $h_p$ lives in the same coordinate system as the embeddings it will score,
+its direction is already a weak classifier. We parameterise
+\begin{equation}
+  w_p = s\,\hat h_p + \Delta w_p, \qquad \hat h_p = \frac{h_p}{\lVert h_p\rVert},
+  \qquad [\Delta w_p;\, b'_p] = \mathrm{MLP}(\mathrm{LN}(h_p)),
+\end{equation}
+where $s$ is a learned scalar and the MLP ($768\to384\to769$) has a zero-initialised
+output layer. At step~0 the model therefore equals the naive-cosine baseline. Training
+then learns the \emph{rotation} $\Delta w_p$ toward the max-margin normal rather than
+learning a direction from scratch. This preserves the geometry of rare or unseen
+concepts: with the prior, \texttt{e5-base} outperforms a $3\times$ larger \texttt{e5-large}
+without it (0.947 vs.\ 0.922 OOD AUC).
+
+\subsection{Analytic cone-centering}
+Contrastive sentence embedders are strongly anisotropic. Their outputs occupy a
+narrow cone around a mean direction $\mu = \E_{x\sim\mathcal{B}}[\vphi(x)]$, where we
+estimate $\mu$ over a background corpus $\mathcal{B}$. For \texttt{e5-base-v2},
+$\lVert\mu\rVert = 0.84$ on the unit sphere. We set
+\begin{equation}
+  b_p = b'_p - w_p^\top\mu
+  \quad\Longleftrightarrow\quad
+  f_p(x) = w_p^\top\big(\vphi(x)-\mu\big) + b'_p.
+  \label{eq:cone}
+\end{equation}
+
+\begin{proposition}
+Eq.~\eqref{eq:cone} is an exact reparameterisation. The hypothesis class is unchanged,
+and inference cost is identical, since $\mu$ folds into the stored scalar $b_p$.
+\end{proposition}
+
+The reparameterisation changes how hard the bias is to learn, not what can be represented.
+Consider a task whose class-conditional means are $m_+$ and $m_-$ with midpoint
+$m=\tfrac12(m_++m_-)$. A symmetric-margin solution places the hyperplane through $m$,
+so $b^\star = -w^\top m$. In the original parameterisation, the head must regress
+\[
+  b^\star = -w^\top\mu - w^\top(m-\mu),
+\]
+which is dominated by $-w^\top\mu$: a quantity of order $\lVert w\rVert\,\lVert\mu\rVert$
+that changes with every generated $w$. After centering, the head only predicts
+$b'^\star = -w^\top(m-\mu)$, with
+$\lvert b'^\star\rvert \le \lVert w\rVert\,\lVert m-\mu\rVert$.
+Because every embedding lies in the cone, $\lVert m-\mu\rVert \ll \lVert\mu\rVert$.
+The prompt-dependent part of the bias is computed exactly, and what remains is a small,
+well-conditioned residual (Fig.~\ref{fig:cone}). Empirically, centering raises
+zero-shot F1 at $t=0$ from $0.741$ to $0.839$ while AUC stays about the same. The
+learned ranking was already correct; only the offset was miscalibrated.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig/cone.pdf}
+  \caption{Embeddings live in a narrow cone with mean $\mu$. Left: a hyperplane anchored at the origin leaves the whole cone on one side, so every input is predicted $+1$. Right: anchoring at $\mu$ makes $t=0$ a meaningful operating point for every prompt.}
+  \label{fig:cone}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig/hypernet.pdf}
+  \caption{Hypernetwork. The semantic direction $s\hat h$ and the learned shift $\Delta w$ sum to $w$; the bias is corrected analytically by $w^\top\mu$.}
+  \label{fig:hypernet}
+\end{figure}
+
+\subsection{Function-space objective}
+We never regress onto target weights. For a batch of tasks we generate $(w_p,b_p)$ and
+evaluate the resulting classifiers directly on cached embeddings of that task's
+positives, adversarial hard negatives and background negatives, with $y_i\in\{\pm1\}$:
+\begin{equation}
+\begin{aligned}
+\mathcal{L} = \E_p\Big[&\sum_i \alpha_i\big(
+  0.7\,\ell_{\mathrm{BCE}}(y_i f_p(x_i)) + 0.3\,[1-y_i f_p(x_i)]_+^2\big)\\
+  &+ \tfrac{\lambda}{d}\lVert w_p\rVert^2
+  + \tfrac{\lambda_\Delta}{d}\lVert \Delta w_p\rVert^2
+  + \gamma\big(1-\cos(w_p, w^\star_p)\big)\Big].
+\end{aligned}
+\end{equation}
+The weights $\alpha_i$ balance positives and negatives within each task. The squared hinge and the
+$\lVert w\rVert^2$ penalty together give the soft-margin SVM objective. BCE adds a
+smooth probabilistic signal. The term $\lambda_\Delta$ acts as a trust region around the semantic
+prior, and $w^\star_p$ is an oracle \texttt{LinearSVC} normal used for light cosine
+distillation ($\gamma=0.08$). We also apply compositional augmentation, forming
+disjunctions and negations of task prompts with correspondingly relabelled examples,
+so that polarity follows the prompt (e.g.\ ``happy'' vs.\ ``NOT happy'').
+
+\subsection{Data}
+We generate 2{,}000 binary tasks spanning 36 domains and pragmatic axes with
+\texttt{gpt-4o-mini}: 12k prompt paraphrases and 89{,}712 examples. Each task
+contains \emph{adversarial hard negatives}, near-misses that share surface form but not
+intent (e.g.\ ``I'm not happy with this'' for \emph{happy}). A 5-fold \texttt{LinearSVC}
+gate over $\vphi$ keeps 1{,}996 tasks (mean CV F1 $0.975$), so that every training task is
+realisable by a linear classifier. A small fraction (5\%) of public intent data is mixed in.
+No sentence overlaps with the evaluation suite.
+
+\section{Experiments}
+\textbf{Evaluation.} The OOD suite has five hand-curated tasks never seen in training. Each has 40 positives, 25 adversarial hard
+negatives and 25 background negatives. All zero-shot numbers use a fixed threshold $t=0$.
+Training runs for 800 steps with batch size 32 (52\,s on an RTX 3090).
+
+\begin{table}[t]
+\centering\small
+\caption{Linear separability ceiling of frozen embedders (5 OOD tasks, 5-fold CV).}
+\label{tab:sep}
+\begin{tabular}{lrrrrr}
+\toprule
+Embedder & dim & NaiveCos F1 & Linear SVM F1 & RBF SVM F1 & $\cos(w^\star,\vphi(p))$\\
+\midrule
+\texttt{e5-base-v2} & 768 & 0.812 & \textbf{0.927} & 0.933 & $+0.11$\\
+\texttt{all-mpnet-base-v2} & 768 & 0.707 & 0.908 & 0.908 & $+0.12$\\
+\texttt{bge-small-en-v1.5} & 384 & 0.769 & 0.898 & 0.901 & $+0.15$\\
+\texttt{bge-base-en-v1.5} & 768 & 0.793 & 0.895 & 0.910 & $+0.18$\\
+\texttt{modernbert-embed-base} & 768 & 0.793 & 0.864 & 0.867 & $+0.24$\\
+\texttt{all-MiniLM-L6-v2} & 384 & 0.664 & 0.838 & 0.827 & $+0.17$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Zero-shot results on unseen tasks ($t=0$). The oracle is supervised on each test task.}
+\label{tab:ood}
+\begin{tabular}{lrrrrr}
+\toprule
+Task & NaiveCos AUC & \textbf{Ours AUC} & Oracle AUC & Ours F1 & Hard-neg acc.\\
+\midrule
+\texttt{happy}             & 0.828 & \textbf{0.994} & 0.984 & 0.940 & 88\%\\
+\texttt{meeting\_logistics}& 0.898 & \textbf{0.932} & 0.974 & 0.874 & 68\%\\
+\texttt{action\_request}   & 0.903 & \textbf{0.960} & 0.971 & 0.794 & 96\%\\
+\texttt{bug\_report}       & 0.867 & 0.853          & 0.976 & 0.701 & 60\%\\
+\texttt{urgency}           & 0.865 & \textbf{0.971} & 0.987 & 0.886 & 84\%\\
+\midrule
+mean & 0.872 & \textbf{0.942} & 0.978 & 0.839 & 79\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Ablations. Val = held-out synthetic tasks. OOD = Table~\ref{tab:ood} suite.}
+\label{tab:abl}
+\begin{tabular}{llrrrr}
+\toprule
+Run & Change & Val F1 & OOD AUC & OOD F1@0 & HN acc.\\
+\midrule
+NaiveCos & --- & 0.515 & 0.872 & 0.615 & 0.000\\
+exp1 & public data only & 0.753 & 0.729 & 0.568 & 0.448\\
+exp3 & 2k synthetic, residual & 0.933 & \textbf{0.947} & 0.791 & 0.880\\
+exp5 & \texttt{e5-large}, no residual & 0.937 & 0.922 & 0.773 & 0.704\\
+exp6 & bottleneck + distill & 0.929 & 0.945 & 0.741 & 0.904\\
+exp10 & + cone-centering, 5\% public & 0.928 & 0.942 & \textbf{0.839} & 0.792\\
+\midrule
+Oracle & supervised \texttt{LinearSVC} & 0.953 & 0.978 & 0.927 & 0.800\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Findings.}
+(i)~\emph{Data diversity dominates.} Public intent corpora, mostly assistant commands,
+yield 0.729 OOD AUC and even invert \texttt{action\_request} (0.351). Diverse synthetic tasks
+with hard negatives reach 0.947.
+(ii)~\emph{The prior beats scale} (exp3 vs.\ exp5).
+(iii)~\emph{Centering fixes calibration, not ranking}: F1 at $t=0$ rises by ten points
+at near-constant AUC (exp6 vs.\ exp10).
+(iv)~The generated $w$ reaches cosine $0.54$ with the oracle normal on held-out
+tasks. The naive prompt direction reaches only ${\le}0.24$.
+(v)~On unseen synthetic tasks, zero-shot F1 is $0.928$, which is $97\%$ of the supervised ceiling ($0.953$).
+
+\textbf{Cost.} Compiling an SVM takes 7.6\,ms on GPU (41\,ms on CPU). Scoring $10^4$
+pre-embedded texts takes 3.97\,ms. The artifact is 769 floats.
+
+\section{Limitations}
+The OOD suite is small (5 tasks, 450 examples), so per-task numbers have high variance.
+Hard-negative accuracy (79\%) still trails the supervised oracle on compositional
+tasks such as \texttt{bug\_report}. The classifier is only as expressive as a hyperplane in
+$\vphi$-space, and tasks that are not linearly separable there (Table~\ref{tab:sep})
+cap performance. Training data is LLM-generated and inherits that model's biases.
+
+\section{Related work}
+Hypernetworks~\cite{ha2016} generate the weights of a target network from a conditioning input.
+Instruction-conditioned embedders~\cite{su2022instructor} change the \emph{embedding}
+per task. We instead keep $\vphi$ frozen and generate the \emph{classifier}, which
+lets one cached embedding index serve any number of detectors. Embedding anisotropy and
+mean-centering are well documented~\cite{ethayarajh2019,mu2018}. We exploit them
+analytically inside a generated bias term.
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{ha2016} D.~Ha, A.~Dai, Q.~V.~Le. HyperNetworks. \emph{ICLR}, 2017.
+\bibitem{su2022instructor} H.~Su et al. One Embedder, Any Task: Instruction-Finetuned Text Embeddings. \emph{Findings of ACL}, 2023.
+\bibitem{ethayarajh2019} K.~Ethayarajh. How Contextual are Contextualized Word Representations? \emph{EMNLP}, 2019.
+\bibitem{mu2018} J.~Mu, P.~Viswanath. All-but-the-Top: Simple and Effective Postprocessing for Word Representations. \emph{ICLR}, 2018.
+\end{thebibliography}
+
+\end{document}

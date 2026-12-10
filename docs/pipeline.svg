@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="352" viewBox="0 0 960 352">
+<defs>
+  <style>
+    text { font-family: 'JetBrains Mono','IBM Plex Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace; fill: #111111; }
+    .t { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+    .s { font-size: 12px; fill: #7A7670; }
+    .m { font-size: 16px; font-weight: 700; }
+    .lbl { font-size: 13px; font-weight: 700; }
+    .chip { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; fill: #F4F1EA; }
+    .inv { fill: #F4F1EA; }
+  </style>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#111111"/>
+  </marker>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="8" height="8" fill="#F4F1EA"/>
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#FF4F00" stroke-width="2.5"/>
+  </pattern>
+</defs>
+<rect x="1.5" y="1.5" width="957" height="349" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<rect x="30" y="28" width="332" height="24" fill="#111111"/><text x="37" y="44.5" class="chip">01 / COMPILE — ONCE PER TASK — 7.6 ms</text>
+<rect x="36" y="78" width="230" height="70" fill="#111111"/>
+<rect x="30" y="72" width="230" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="145.0" y="103.0" text-anchor="middle" class="t">PROMPT</text>
+<text x="145.0" y="122.0" text-anchor="middle" class="s">"detect happy text"</text>
+<rect x="336" y="78" width="250" height="70" fill="#111111"/>
+<rect x="330" y="72" width="250" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="455.0" y="103.0" text-anchor="middle" class="t">HYPERNET</text>
+<text x="455.0" y="122.0" text-anchor="middle" class="s">e5-base-v2 → (w, b)</text>
+<rect x="656" y="78" width="280" height="70" fill="#111111"/>
+<rect x="650" y="72" width="280" height="70" fill="#FF4F00" stroke="#111111" stroke-width="3"/>
+<text x="790.0" y="103.0" text-anchor="middle" class="t">(w, b) ∈ ℝ⁷⁶⁹</text>
+<text x="790.0" y="122.0" text-anchor="middle" class="s" style="fill:#2a2a2a">a standalone linear SVM</text>
+<path d="M266,107 L322,107" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M586,107 L642,107" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<line x1="30" y1="188" x2="930" y2="188" stroke="#111111" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="30" y="210" width="306" height="24" fill="#111111"/><text x="37" y="226.5" class="chip">02 / SCORE — NO LLM — 2.5M texts/s</text>
+<rect x="36" y="260" width="170" height="70" fill="#111111"/>
+<rect x="30" y="254" width="170" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="115.0" y="285.0" text-anchor="middle" class="t">TEXT</text>
+<text x="115.0" y="304.0" text-anchor="middle" class="s">x</text>
+<rect x="266" y="260" width="230" height="70" fill="#111111"/>
+<rect x="260" y="254" width="230" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="375.0" y="285.0" text-anchor="middle" class="t">FROZEN EMBED</text>
+<text x="375.0" y="304.0" text-anchor="middle" class="s">φ(x) ∈ S⁷⁶⁷</text>
+<rect x="556" y="260" width="230" height="70" fill="#111111"/>
+<rect x="550" y="254" width="230" height="70" fill="#F4F1EA" stroke="#111111" stroke-width="3"/>
+<text x="665.0" y="285.0" text-anchor="middle" class="t">w·φ(x) + b</text>
+<text x="665.0" y="304.0" text-anchor="middle" class="s">one dot product</text>
+<rect x="846" y="260" width="90" height="70" fill="#111111"/>
+<rect x="840" y="254" width="90" height="70" fill="#111111" stroke="#111111" stroke-width="3"/>
+<text x="885.0" y="294.0" text-anchor="middle" class="t inv"><tspan style="font-size:22px">±1</tspan></text>
+<path d="M206,289 L252,289" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M496,289 L542,289" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M786,289 L832,289" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+<path d="M720,148 L720,246" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="miter" marker-end="url(#a)"/>
+</svg>
