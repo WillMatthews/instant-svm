@@ -15,7 +15,7 @@ svm  = hypernet.generate_svm("Detect when a piece of text is happy")
 pred = np.sign(svm.w @ embed(texts).T + svm.b)      # 769 floats, no LLM
 ```
 
-📄 **[Paper (PDF)](docs/paper/instant_svm.pdf)** · 🧪 **[12 live zero-shot detectors](EXAMPLES.md)**
+📄 **[Paper (PDF)](docs/paper/instant_svm.pdf)** · 🤗 **[Weights on Hugging Face](https://huggingface.co/willalexm/instant-svm)** · 🧪 **[12 live zero-shot detectors](EXAMPLES.md)**
 
 ---
 
