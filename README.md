@@ -2,17 +2,57 @@
 
 Generate calibrated linear SVM weights `(w, b)` directly from natural-language task descriptions.
 
-Given a fixed text embedding model `text_embed(input) -> R^d`, `instant-svm` trains a hypernetwork:
-
-```
-description (text) ──► InstantSVMHypernet ──► (w ∈ R^d, b ∈ R)
-```
-
-Once generated (~7.6 ms on an RTX 3090), scoring incoming texts requires no LLM — just a single dot product (~4 ms per 10,000 embeddings, or ~2.5M texts/sec):
+Once generated (~7.6 ms on GPU, ~41 ms on CPU), scoring incoming texts requires no LLM — just a single dot product (~4 ms per 10,000 embeddings, or ~2.5M texts/sec):
 
 ```python
 score = w @ text_embed(input) + b
 pred = 1 if score >= 0 else -1
+```
+
+---
+
+## How It Works
+
+### 1. Inference — Compile Once, Score Millions
+
+```mermaid
+flowchart LR
+    subgraph Compile ["Compile Once (~8 ms)"]
+        P["Prompt"] --> H["Hypernet"] --> WB["SVM (w, b) — 769 floats"]
+    end
+    subgraph Score ["Score Forever (~4 ms / 10k)"]
+        X["Input text"] --> E["Frozen text_embed"] --> D["w · x + b"] --> Y["+1 / -1"]
+    end
+    WB --> D
+```
+
+### 2. Inside the Hypernet — Residual Shift & Cone-Centering
+
+Starts from the pretrained semantic direction `s · h`, learns the max-margin rotation `Δw`, and analytically cancels the embedding cone mean `w · μ_bg` so `threshold = 0` stays calibrated on unseen prompts.
+
+```mermaid
+flowchart LR
+    P["Prompt"] --> Enc["e5-base Encoder"]
+    Enc --> Unit["Unit h"]
+    Enc --> MLP["Bottleneck MLP"]
+    Unit -->|"s · h"| AddW(("+"))
+    MLP -->|"Δw"| AddW --> W["w"]
+    MLP -->|"b'"| SubB(("-"))
+    W -->|"w · μ_bg"| SubB --> B["b"]
+```
+
+### 3. Training — End-to-End Function-Space Learning
+
+Frozen embeddings are cached once; each step generates `(w, b)` for a batch of tasks and trains directly against positives, adversarial hard negatives, and background negatives.
+
+```mermaid
+flowchart LR
+    T["2,000 Task Prompts"] --> H["Hypernet (trainable)"] --> WB["(w, b)"]
+    D["Positives + Hard Negs"] --> F["Frozen text_embed (cached)"] --> X["x"]
+    WB --> S["w · x + b"]
+    X --> S
+    S --> L["BCE + Squared Hinge Loss"]
+    L -.->|"backprop"| H
 ```
 
 ---
