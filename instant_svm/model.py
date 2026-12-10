@@ -116,6 +116,24 @@ class InstantSVMHypernet(nn.Module):
             self.residual_scale = nn.Parameter(torch.tensor(init_w_scale, dtype=torch.float32))
             self.residual_bias = nn.Parameter(torch.tensor(-init_w_scale * 0.78, dtype=torch.float32))
 
+        # Optional frozen background embedding mean for analytical cone-centering:
+        #   w @ (x - bg_mean) + b_centered == w @ x + (b_centered - w @ bg_mean)
+        # Eliminates cone-projection drift on unseen prompts with zero runtime overhead.
+        self.register_buffer("bg_mean", torch.zeros(target_dim, dtype=torch.float32))
+        self.use_cone_centering = False
+
+    def set_bg_mean(self, bg_mean: np.ndarray | torch.Tensor) -> None:
+        """Enable analytical cone-centering using the frozen embedder's background mean vector."""
+        vec = torch.as_tensor(bg_mean, dtype=torch.float32, device=self.bg_mean.device)
+        if vec.shape != (self.target_dim,):
+            raise ValueError(f"Expected bg_mean shape ({self.target_dim},), got {tuple(vec.shape)}")
+        self.bg_mean.copy_(vec)
+        self.use_cone_centering = True
+        if self.use_residual_w:
+            # With cone-centering enabled, w @ (x - bg_mean) is already centered near 0!
+            with torch.no_grad():
+                self.residual_bias.fill_(-0.5)
+
     def _freeze_bottom_layers(self, trainable_layers: int) -> None:
         """Freeze embeddings and all encoder blocks except the top `trainable_layers`."""
         for p in self.encoder.parameters():
@@ -167,6 +185,10 @@ class InstantSVMHypernet(nn.Module):
         else:
             w = delta_w
             b = delta_b
+
+        if self.use_cone_centering:
+            # Analytically cancel the embedding cone offset w @ bg_mean so b stays calibrated on unseen prompts.
+            b = b - torch.matmul(w, self.bg_mean.to(w.dtype))
 
         self._last_delta_w = delta_w
         return w, b

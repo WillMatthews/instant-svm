@@ -35,7 +35,8 @@ def main() -> None:
         pooling=cfg.get("pooling", "mean"),
         use_residual_w=cfg.get("use_residual_w", False),
     )
-    hypernet.load_state_dict(ckpt["state_dict"])
+    hypernet.use_cone_centering = cfg.get("use_cone_centering", False)
+    hypernet.load_state_dict(ckpt["state_dict"], strict=False)
     hypernet.eval()
 
     svm = hypernet.generate_svm(

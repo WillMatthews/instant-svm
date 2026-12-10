@@ -428,6 +428,7 @@ def main() -> None:
     parser.add_argument("--l2-weight", type=float, default=1e-3)
     parser.add_argument("--delta-reg", type=float, default=0.02, help="Trust-region L2 penalty on residual delta_w")
     parser.add_argument("--distill-weight", type=float, default=0.05)
+    parser.add_argument("--cone-center", action="store_true", help="Analytically cancel frozen embedding cone mean w @ mu_bg")
     parser.add_argument("--loss-type", choices=("bce", "hinge", "hybrid"), default="hybrid")
     parser.add_argument("--disjunction-prob", type=float, default=0.20)
     parser.add_argument("--negation-prob", type=float, default=0.05)
@@ -520,6 +521,10 @@ def main() -> None:
         trainable_layers=trainable_layers,
         use_residual_w=(backbone_name == args.embed_model),
     ).to(device)
+    if args.cone_center:
+        bg_mean = bundle.embeddings[sampler.easy_pool].mean(axis=0).astype(np.float32)
+        hypernet.set_bg_mean(bg_mean)
+        print(f"Analytical cone-centering enabled (||mu_bg||={float(np.linalg.norm(bg_mean)):.4f})")
 
     n_trainable = sum(p.numel() for p in hypernet.parameters() if p.requires_grad)
     n_total = sum(p.numel() for p in hypernet.parameters())
@@ -637,6 +642,7 @@ def main() -> None:
                             "text_prefix": text_prefix,
                             "desc_prefix": backbone_desc_prefix,
                             "use_residual_w": hypernet.use_residual_w,
+                            "use_cone_centering": hypernet.use_cone_centering,
                         },
                         "step": step,
                         "val_metrics": val_m,
