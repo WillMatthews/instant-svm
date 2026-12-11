@@ -9,7 +9,7 @@ Example usage:
     # 1. Fast concurrent LLM generation (skip inline CPU embedding gate)
     uv run python -m instant_svm.data_gen \
         --output data/synthetic_raw.jsonl \
-        --llm-model gpt-4o-mini \
+        --llm-model gpt-6-luna \
         --num-tasks 1200 \
         --workers 20 \
         --skip-quality-gate
@@ -104,9 +104,26 @@ Guidelines:
 - Mix single-concept detectors ("Detect when text expresses..."), specific intent detectors ("Detect when someone is asking to..."), stylistic/pragmatic detectors ("Detect when a message uses a sarcastic tone"), and compound disjunctive detectors ("Detect when text is about arranging, moving, or cancelling...").
 - Keep each idea crisp (1 sentence) and unambiguous so humans would strongly agree on +1 vs -1 labels.
 
-Return STRICT JSON:
+{avoid}Return STRICT JSON:
 {{"ideas": ["clear task idea 1", ...]}}
 """
+
+IDEA_CHUNK = 40          # max ideas requested per brainstorming call
+AVOID_LIST_MAX = 80      # how many prior ideas to show the model as "do not repeat"
+
+USAGE = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0}
+_USAGE_LOCK = threading.Lock()
+
+
+def _record_usage(usage: dict | None) -> None:
+    if not usage:
+        return
+    with _USAGE_LOCK:
+        USAGE["calls"] += 1
+        USAGE["prompt_tokens"] += int(usage.get("prompt_tokens", 0))
+        USAGE["completion_tokens"] += int(usage.get("completion_tokens", 0))
+        USAGE["reasoning_tokens"] += int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0))
+
 
 TASK_DATA_PROMPT = """You are creating high-quality binary classification training data for a text detector:
 Task: "{idea}"
@@ -143,20 +160,25 @@ def chat_json(
     model: str,
     api_key: str,
     base_url: str,
-    temperature: float = 0.85,
-    timeout: int = 90,
+    temperature: float | None = None,
+    reasoning_effort: str | None = None,
+    timeout: int = 180,
     max_retries: int = 4,
 ) -> dict:
     url = base_url.rstrip("/") + "/chat/completions"
-    body = {
+    body: dict = {
         "model": model,
-        "temperature": temperature,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": "You output only valid JSON with no markdown fences."},
             {"role": "user", "content": prompt},
         ],
     }
+    # Newer reasoning models (e.g. gpt-6-luna) reject non-default temperatures.
+    if temperature is not None:
+        body["temperature"] = temperature
+    if reasoning_effort:
+        body["reasoning_effort"] = reasoning_effort
     encoded = json.dumps(body).encode("utf-8")
     headers = {
         "Content-Type": "application/json",
@@ -169,8 +191,16 @@ def chat_json(
             req = urllib.request.Request(url, data=encoded, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+            _record_usage(data.get("usage"))
             content = data["choices"][0]["message"]["content"]
             return json.loads(content)
+        except urllib.error.HTTPError as exc:
+            # Bad requests (unsupported params, bad model id, auth) will never succeed on retry.
+            if 400 <= exc.code < 500 and exc.code not in (408, 409, 429):
+                detail = exc.read().decode("utf-8", "replace")[:500]
+                raise RuntimeError(f"HTTP {exc.code} from {url}: {detail}") from exc
+            last_exc = exc
+            time.sleep(min(30.0, (2.0 ** attempt) + random.uniform(0.2, 1.0)))
         except (urllib.error.URLError, urllib.error.HTTPError, json.JSONDecodeError, KeyError, TimeoutError) as exc:
             last_exc = exc
             wait_s = min(20.0, (1.5 ** attempt) + random.uniform(0.2, 0.8))
@@ -250,7 +280,11 @@ def main() -> None:
     parser.add_argument("--gate-input", type=Path, default=None, help="Run batched quality-gate pass on an existing raw JSONL")
     parser.add_argument("--skip-quality-gate", action="store_true", help="Skip embedding quality gate during LLM generation")
     parser.add_argument("--embed-model", default="intfloat/e5-base-v2")
-    parser.add_argument("--llm-model", default="gpt-4o-mini")
+    parser.add_argument("--llm-model", default="gpt-6-luna")
+    parser.add_argument("--temperature", type=float, default=None,
+                        help="Sampling temperature; omitted by default (reasoning models only accept the default)")
+    parser.add_argument("--reasoning-effort", default="low",
+                        help="reasoning_effort for reasoning models (none/low/medium/high); pass '' to omit")
     parser.add_argument("--base-url", default=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
     parser.add_argument("--num-tasks", type=int, default=100)
     parser.add_argument("--n-pos", type=int, default=24)
@@ -299,18 +333,34 @@ def main() -> None:
     ideas: list[tuple[str, str]] = []
     seen_ideas = set(existing_ideas)
 
+    llm_kwargs = dict(
+        model=args.llm_model,
+        api_key=api_key,
+        base_url=args.base_url,
+        temperature=args.temperature,
+        reasoning_effort=args.reasoning_effort or None,
+    )
+
     def fetch_ideas(domain: str) -> list[tuple[str, str]]:
-        resp = chat_json(
-            TASK_IDEA_PROMPT.format(n=per_domain, domain=domain),
-            model=args.llm_model,
-            api_key=api_key,
-            base_url=args.base_url,
-            temperature=0.95,
-        )
-        out = []
-        for idea in resp.get("ideas", []):
-            if isinstance(idea, str) and len(idea.strip()) >= 10:
-                out.append((domain, idea.strip()))
+        # Ask in chunks so each response stays short, showing earlier ideas to steer away from repeats.
+        out: list[tuple[str, str]] = []
+        local_seen: set[str] = set()
+        stalls = 0
+        while len(out) < per_domain and stalls < 3:
+            n = min(IDEA_CHUNK, per_domain - len(out))
+            prior = [i for _, i in out][-AVOID_LIST_MAX:]
+            avoid = ""
+            if prior:
+                avoid = ("Already have these ideas; produce NEW ones that differ in concept, not just wording:\n"
+                         + "\n".join(f"- {i}" for i in prior) + "\n\n")
+            resp = chat_json(TASK_IDEA_PROMPT.format(n=n, domain=domain, avoid=avoid), **llm_kwargs)
+            added = 0
+            for idea in resp.get("ideas", []):
+                if isinstance(idea, str) and len(idea.strip()) >= 10 and idea.strip().lower() not in local_seen:
+                    local_seen.add(idea.strip().lower())
+                    out.append((domain, idea.strip()))
+                    added += 1
+            stalls = stalls + 1 if added < max(1, n // 4) else 0
         return out
 
     with ThreadPoolExecutor(max_workers=min(args.workers, len(SEED_DOMAINS))) as pool:
@@ -334,10 +384,7 @@ def main() -> None:
         domain, idea = item
         resp = chat_json(
             TASK_DATA_PROMPT.format(idea=idea, n_pos=args.n_pos, n_hneg=args.n_hneg),
-            model=args.llm_model,
-            api_key=api_key,
-            base_url=args.base_url,
-            temperature=0.85,
+            **llm_kwargs,
         )
         descriptions = list(dict.fromkeys(
             s.strip() for s in resp.get("descriptions", []) if isinstance(s, str) and len(s.strip()) >= 4
@@ -358,6 +405,8 @@ def main() -> None:
             "descriptions": descriptions,
             "positives": positives,
             "hard_negatives": hard_negatives,
+            "llm_model": args.llm_model,
+            "reasoning_effort": args.reasoning_effort or None,
         }
 
     t0 = time.perf_counter()
@@ -386,8 +435,9 @@ def main() -> None:
                 if done_count % 25 == 0 or done_count == len(ideas):
                     dt = time.perf_counter() - t0
                     rate = done_count / max(dt, 1e-6)
-                    print(f"[{done_count}/{len(ideas)}] valid={len(saved_records)} | {dt:.1f}s ({rate:.1f} tasks/s)")
+                    print(f"[{done_count}/{len(ideas)}] valid={len(saved_records)} | {dt:.1f}s ({rate:.1f} tasks/s) | usage={USAGE}")
 
+    print(f"LLM usage: {USAGE}")
     if not args.skip_quality_gate:
         kept = quality_gate_records_batched(
             saved_records,

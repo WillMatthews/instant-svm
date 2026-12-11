@@ -467,6 +467,11 @@ def load_or_build_synthetic_bundle(
         raise FileNotFoundError(f"Synthetic JSONL not found: {jsonl_path}")
 
     records = [json.loads(line) for line in jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Tasks reserved for the phrasing-robustness eval (instant_svm/eval_phrasing.py) must never be trained on.
+    n_all = len(records)
+    records = [r for r in records if not r.get("heldout_phrasing_eval", False)]
+    if len(records) != n_all:
+        print(f"Excluding {n_all - len(records)} held-out phrasing-eval tasks from synthetic training data")
     if not records:
         raise ValueError(f"No task records found in {jsonl_path}")
 

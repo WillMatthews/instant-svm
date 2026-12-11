@@ -1,0 +1,63 @@
+{
+  "_note": "Hand-written, non-template rephrasings of the 5 curated OOD tasks in tasks_data.py. Written independently of any LLM style menu so they can't flatter description-augmented training.",
+  "happy": {
+    "label": "Happiness",
+    "terse_lower": "happy msgs",
+    "typo": "flag texts were someone is hapy or excited",
+    "colleague": "Can you pull out the messages where people sound genuinely happy?",
+    "question": "Does the writer sound joyful?",
+    "persona": "As a community manager, I want to surface posts where users are thrilled or delighted.",
+    "spec_long": "Positive class: the author expresses their own happiness, joy, excitement or delight about something. Mentions of happiness that are negated, sarcastic, or about someone else's feelings do not count.",
+    "pos_neg": "positive: joyful, excited, delighted messages / negative: everything else",
+    "exclusion": "Excited or joyful messages, but not sarcastic ones",
+    "noun_phrase": "Expressions of joy and excitement"
+  },
+  "meeting_logistics": {
+    "label": "Meeting scheduling",
+    "terse_lower": "meeting reschedule/cancel",
+    "typo": "msgs about setting up or movng a meeting",
+    "colleague": "Could you grab every email where someone's trying to book, move, or cancel a meeting?",
+    "question": "Is someone trying to set up, change, or call off a meeting here?",
+    "persona": "I'm building a calendar assistant: catch any message that's about scheduling, rescheduling or cancelling a meeting.",
+    "spec_long": "Matches: proposing a meeting time, asking to move a call, confirming or cancelling a meeting. Does not match: discussing what was said in a meeting, or general complaints about meetings.",
+    "pos_neg": "positive: meeting booking / rescheduling / cancellation; negative: anything else, including meeting recaps",
+    "exclusion": "Calendar logistics for meetings, not meeting content",
+    "noun_phrase": "Requests to book, move or cancel meetings"
+  },
+  "action_request": {
+    "label": "Action items",
+    "terse_lower": "asks someone to do something",
+    "typo": "find mesages that ask someone to do a task",
+    "colleague": "Can you spot the messages where the sender wants someone to actually do something?",
+    "question": "Is the writer asking the reader to take an action?",
+    "persona": "For our to-do extractor: pick out messages that contain a request or instruction for someone to do a task.",
+    "spec_long": "A text counts if it directs, asks, or delegates a concrete task to someone (e.g. 'please send the report'). Statements of fact, opinions, and descriptions of work already done do not count.",
+    "pos_neg": "positive: requests and instructions; negative: statements, updates, opinions",
+    "exclusion": "Task requests, not status updates",
+    "noun_phrase": "Requests for someone to perform a task"
+  },
+  "bug_report": {
+    "label": "Bug reports",
+    "terse_lower": "app crashing / errors",
+    "typo": "user reporting a bug or crash in the sofware",
+    "colleague": "Could you filter the tickets down to ones where somebody is reporting something broken in the software?",
+    "question": "Is this person describing a software bug or error?",
+    "persona": "As a QA lead, I need to catch every message reporting a crash, error message, or broken feature.",
+    "spec_long": "Positive if the text reports a software defect: a crash, an error message, data loss, or a feature that doesn't work as expected. Feature requests, praise, and hardware or non-software problems are negative.",
+    "pos_neg": "positive: software crashes, errors, broken features; negative: feature requests, praise, non-software problems",
+    "exclusion": "Software defects, but not feature requests",
+    "noun_phrase": "Reports of crashes and technical errors"
+  },
+  "urgency": {
+    "label": "Urgent",
+    "terse_lower": "urgent / asap stuff",
+    "typo": "messges that are urgnet or time-sensitive",
+    "colleague": "Can you flag anything that needs attention right away?",
+    "question": "Does this need to be dealt with immediately?",
+    "persona": "I'm triaging my inbox; surface the messages with tight deadlines or time pressure.",
+    "spec_long": "A message is urgent if it signals an immediate deadline, time pressure, or an emergency requiring prompt action. Routine messages, low-priority notes, and messages that say there's no rush are not urgent.",
+    "pos_neg": "positive: time-critical, needs action now; negative: can wait, no rush",
+    "exclusion": "Time-sensitive messages, not routine ones",
+    "noun_phrase": "Messages with immediate deadlines"
+  }
+}
