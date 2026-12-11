@@ -1,0 +1,88 @@
+{
+  "run_name": "instant_svm_v2",
+  "best_step": 2000,
+  "config": {
+    "embed_model": "intfloat/e5-base-v2",
+    "backbone_model": "intfloat/e5-base-v2",
+    "target_dim": 768,
+    "hidden_mult": 0,
+    "dropout": 0.2,
+    "pooling": "mean",
+    "text_prefix": "passage: ",
+    "desc_prefix": "query: ",
+    "use_residual_w": true,
+    "use_cone_centering": true
+  },
+  "val_baselines": {
+    "naive_cos_t0": {
+      "f1": 0.5214482391082291,
+      "auc": 0.7858212745431846,
+      "hn_acc": 0.0
+    },
+    "oracle_linear_svc": {
+      "f1": 0.878827954011722,
+      "auc": 0.9775457524685053,
+      "hn_acc": 0.7351498127340823
+    }
+  },
+  "val_select": {
+    "f1": 0.9038362915324093,
+    "auc": 0.9799392095108388,
+    "hn_acc": 0.834569288389513,
+    "w_cos": 0.49702381001094753
+  },
+  "val_public": {
+    "f1": 0.7693368272624159,
+    "auc": 0.9365932377049181,
+    "hn_acc": 0.6961065573770492,
+    "w_cos": 0.35752546420839965
+  },
+  "ood": {
+    "ood_f1": 0.8956752925852856,
+    "ood_auc": 0.9653,
+    "ood_hn_acc": 0.8240000000000001,
+    "ood_naive_auc": 0.8724999999999998
+  },
+  "ood_rows": [
+    [
+      "happy",
+      "0.828",
+      "0.998",
+      "0.964",
+      "0.88",
+      "+0.80"
+    ],
+    [
+      "meeting_logistics",
+      "0.898",
+      "0.978",
+      "0.916",
+      "0.80",
+      "-4.24"
+    ],
+    [
+      "action_request",
+      "0.903",
+      "0.943",
+      "0.838",
+      "0.92",
+      "-4.04"
+    ],
+    [
+      "bug_report",
+      "0.867",
+      "0.950",
+      "0.843",
+      "0.68",
+      "-0.67"
+    ],
+    [
+      "urgency",
+      "0.865",
+      "0.958",
+      "0.918",
+      "0.84",
+      "-0.57"
+    ]
+  ]
+}

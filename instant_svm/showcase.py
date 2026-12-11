@@ -190,8 +190,14 @@ SHOWCASE: list[dict] = [
 
 
 def main() -> None:
-    ckpt_path = Path("checkpoints/instant_svm_best.pt")
-    out_md = Path("EXAMPLES.md")
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Generate EXAMPLES.md from a trained checkpoint.")
+    ap.add_argument("--checkpoint", type=Path, default=Path("checkpoints/instant_svm_best.pt"))
+    ap.add_argument("--output", type=Path, default=Path("EXAMPLES.md"))
+    args = ap.parse_args()
+    ckpt_path = args.checkpoint
+    out_md = args.output
 
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     cfg = ckpt["config"]
@@ -215,7 +221,7 @@ def main() -> None:
     lines: list[str] = [
         "# Zero-Shot `instant-svm` Showcase Examples",
         "",
-        "Every example below was generated **live** by running a single forward pass of our trained `InstantSVMHypernet` (`checkpoints/instant_svm_best.pt`, `intfloat/e5-base-v2` frozen embeddings) to synthesize a standalone **769-float linear SVM** `(w ∈ R^768, b ∈ R)` — then scoring every sentence with a plain dot product `w @ text_embed(x) + b` at a fixed `0.0` threshold.",
+        f"Every example below was generated **live** by running a single forward pass of our trained `InstantSVMHypernet` (`{ckpt_path}`, `intfloat/e5-base-v2` frozen embeddings) to synthesize a standalone **769-float linear SVM** `(w ∈ R^768, b ∈ R)` — then scoring every sentence with a plain dot product `w @ text_embed(x) + b` at a fixed `0.0` threshold.",
         "",
         "No few-shot examples, no threshold tuning, no cherry-picking (misses are shown honestly!).",
         "",

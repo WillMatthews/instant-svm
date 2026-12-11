@@ -6,16 +6,20 @@
 
 | zero-shot OOD AUC | of supervised oracle | compile an SVM | score 10k texts | train from scratch |
 |:---:|:---:|:---:|:---:|:---:|
-| **0.942** | **96%** | **7.6 ms** | **4 ms** | **52 s** |
+| **0.965** | **99%** | **7.6 ms** | **4 ms** | **22 min** |
 
-<sub>One RTX 3090. OOD = 5 hand-built tasks with adversarial hard negatives, never seen in training. Threshold fixed at 0, no per-task calibration.</sub>
+<sub>OOD = 5 hand-built tasks with adversarial hard negatives, never seen in training. Threshold fixed at 0, no per-task calibration. Compile and scoring latency were measured on an RTX 3090. Training time is for v2 (2,000 steps) on an RTX 2060 SUPER, plus about 11 min to embed and cache the data on the first run.</sub>
 
 ```python
 svm  = hypernet.generate_svm("Detect when a piece of text is happy")
+# or "happy msgs", "Excited or joyful messages, but not sarcastic ones",
+#    "positive: joyful, excited messages / negative: everything else"
 pred = np.sign(svm.w @ embed(texts).T + svm.b)      # 769 floats, no LLM
 ```
 
 📄 **[Paper (PDF)](docs/paper/instant_svm.pdf)** · 🤗 **[Weights on Hugging Face](https://huggingface.co/willalexm/instant-svm)** · 🗂️ **[Dataset on Hugging Face](https://huggingface.co/datasets/willalexm/instant-svm-tasks)** · 🧪 **[12 live zero-shot detectors](EXAMPLES.md)**
+
+> **v2 (current weights).** Retrained on 8,900 synthetic tasks generated with `gpt-6-luna` (4.5× the data), each with 15 descriptions in varied styles. OOD AUC rises from 0.942 to 0.965. Accuracy on *rephrased* task descriptions improves even more; see [Phrasing robustness](#phrasing-robustness). The paper and the prior-work comparison describe **v1**, which is still available on the Hub as `revision="v1"`.
 
 ---
 
@@ -56,26 +60,49 @@ This is exact and costs nothing at runtime, because $\mu$ folds into $b$. The he
 
 Here $\alpha_i$ balances the classes within each task, the squared hinge enforces the margin, $\lambda$ is the SVM norm penalty, $\lambda_\Delta$ is a trust region around the semantic prior, and $w^\star_p$ is an oracle `LinearSVC` used for light cosine distillation.
 
-**Data.** There are 2,000 synthetic binary tasks across 36 domains and pragmatic axes, with 12k prompt paraphrases and 89.7k examples. Each task includes LLM-written *adversarial hard negatives*: near-misses that share surface form but not intent. A 5-fold `LinearSVC` quality gate keeps 1,996 of them (mean CV F1 0.975). The data has no sentence overlap with the OOD suite.
+**Data** ([`willalexm/instant-svm-tasks`](https://huggingface.co/datasets/willalexm/instant-svm-tasks)). v2 uses 9,982 synthetic binary tasks across 36 domains and pragmatic axes, generated with `gpt-6-luna`, with 440k examples. Each task includes LLM-written *adversarial hard negatives*: near-misses that share surface form but not intent. A 5-fold `LinearSVC` quality gate keeps 9,100 (mean CV F1 0.897). The generator's hard negatives are harder than the earlier ones, so the gate removes more. 200 of these tasks are reserved for the phrasing eval, and training uses the other 8,900.
+
+The descriptions originally came back templated: about 80% began "Detect when", "Check if", "Is this" or "Text that". Each one was rewritten into 14 styles sampled from a menu of 20, such as bare labels, tags, typos, requests to a colleague, persona framing, `positive: … / negative: …` specs and `X but not Y` rules. That gives 15 descriptions per task, with `descriptions[0]` kept canonical. The data has no sentence overlap with the OOD suite.
+
+<sub>v1 used 2,000 `gpt-4o-mini` tasks (1,996 after gating, mean CV F1 0.975), with 6 templated descriptions each.</sub>
 
 ---
 
 ## Results
 
-**Zero-shot on 5 unseen tasks** (`exp10`, $t = 0$):
+**Zero-shot on 5 unseen tasks** (v2, `exp11`, $t = 0$):
 
 | Task | NaiveCos AUC | **instant-svm AUC** | Oracle AUC | F1 | Hard-neg acc |
 |---|---:|---:|---:|---:|---:|
-| `happy` | 0.828 | **0.994** | 0.984 | 0.940 | 88% |
-| `meeting_logistics` | 0.898 | **0.932** | 0.974 | 0.874 | 68% |
-| `action_request` | 0.903 | **0.960** | 0.971 | 0.794 | 96% |
-| `bug_report` | 0.867 | **0.853** | 0.976 | 0.701 | 60% |
-| `urgency` | 0.865 | **0.971** | 0.987 | 0.886 | 84% |
-| **mean** | 0.872 | **0.942** | 0.978 | **0.839** | **79%** |
+| `happy` | 0.828 | **0.998** | 0.984 | 0.964 | 88% |
+| `meeting_logistics` | 0.898 | **0.978** | 0.974 | 0.916 | 80% |
+| `action_request` | 0.903 | **0.943** | 0.971 | 0.838 | 92% |
+| `bug_report` | 0.867 | **0.950** | 0.976 | 0.843 | 68% |
+| `urgency` | 0.865 | **0.958** | 0.987 | 0.918 | 84% |
+| **mean** | 0.872 | **0.965** | 0.978 | **0.896** | **82%** |
 
-*NaiveCos* scores by $\cos(\varphi(x), \varphi(p))$, the obvious baseline. The *oracle* is a `LinearSVC` trained with 5-fold supervision on the test task itself. On `happy`, the zero-shot model beats the oracle.
+*NaiveCos* scores by $\cos(\varphi(x), \varphi(p))$, the obvious baseline. The *oracle* is a `LinearSVC` trained with 5-fold supervision on the test task itself. On `happy` and `meeting_logistics`, the zero-shot model beats the oracle. v1 (`exp10`) scored a mean AUC of 0.942, F1 0.839 and hard-negative accuracy 79%. On 61 unseen public-dataset tasks, v2 scores F1 0.769 and AUC 0.937, against 0.728 and 0.916 for v1.
 
-**Against prior work.** "Predict a classifier from its description" is an old idea: [Write a Classifier](https://openaccess.thecvf.com/content_iccv_2013/papers/Elhoseiny_Write_a_Classifier_2013_ICCV_paper.pdf) (Elhoseiny et al., 2013) and [Ba et al. (2015)](https://arxiv.org/abs/1506.00511) did it for images. Below, both are re-implemented on the same data, embedder and evaluation, followed by our additions one at a time:
+### Phrasing robustness
+
+A description shouldn't have to follow a template. [`instant_svm/eval_phrasing.py`](instant_svm/eval_phrasing.py) generates an SVM from each rephrasing of a task and compares it with the canonical "Detect when a piece of text …" description. It uses two sets: the 5 OOD tasks × 10 **hand-written** phrasings ([`evals/phrasings_ood.json`](evals/phrasings_ood.json)), and 200 held-out synthetic tasks × 8 **LLM** phrasings (the dataset's `phrasing_eval` config). The two models in the middle columns separate the two changes: **v2-templated** has v2's data and recipe but only the original templated descriptions (`exp12`).
+
+| Mean AUC (F1 @ $t=0$) | v1 | v2-templated | **v2** |
+|---|---:|---:|---:|
+| OOD, canonical description | 0.942 (0.839) | **0.967 (0.908)** | 0.965 (0.896) |
+| OOD, hand-written rephrasings | 0.916 (0.727) | 0.934 (0.805) | **0.950 (0.840)** |
+| Held-out, canonical | 0.892 (0.822) | 0.965 (0.915) | 0.965 (0.915) |
+| Held-out, LLM rephrasings | 0.828 (0.789) | 0.938 (0.879) | **0.959 (0.905)** |
+| … `positive: … / negative: …` specs only | 0.529 (0.666) | 0.837 (0.778) | **0.966 (0.915)** |
+| [12-detector showcase](EXAMPLES.md) (template prompts) | 74/96, 0.897 | **83/96, 0.945** | 80/96, 0.930 |
+
+- **Most of the gain comes from the new data and its scale.** That includes much of the robustness gain: rephrased held-out AUC rises from 0.828 to 0.938 with templated descriptions alone.
+- **Varied descriptions add robustness on top**, closing most of the remaining gap between canonical and rephrased descriptions. The gap on held-out tasks shrinks from −0.027 to −0.006 AUC. `positive: / negative:` specs improve from 0.84 to 0.97 AUC. On the hand-written phrasings, F1 at $t = 0$ rises by 0.035.
+- **The price** is a small drop on template-style prompts, the style v1 was trained on, and weaker **prompt negation**. On the showcase, `"… is NOT happy"` falls from AUC 1.000 to 0.889, because sad or angry texts that aren't phrased as "not happy" score too low. A plausible cause, not yet verified: the training-time `NOT` augmentation composes less cleanly with free-form descriptions than with templates. Bare 1–3 word labels remain the weakest style (−0.08 AUC on the OOD tasks).
+
+<sub>Single seed per model. The held-out phrasing styles overlap the training augmentation menu, so the hand-written row is the fairer test, though it covers only 5 tasks. Raw results: `results/phrasing_robustness*.json`, `results/exp11_*.json`, `results/exp12_*.json`.</sub>
+
+**Against prior work.** "Predict a classifier from its description" is an old idea: [Write a Classifier](https://openaccess.thecvf.com/content_iccv_2013/papers/Elhoseiny_Write_a_Classifier_2013_ICCV_paper.pdf) (Elhoseiny et al., 2013) and [Ba et al. (2015)](https://arxiv.org/abs/1506.00511) did it for images. Below, both are re-implemented on the same data, embedder and evaluation, followed by our additions one at a time. *This comparison uses the v1 data (2,000 `gpt-4o-mini` tasks) and its validation split. It hasn't been rerun on v2.*
 
 | Method | Val F1 | Val AUC | OOD AUC | OOD F1 @ t=0 | OOD HN acc |
 |---|---:|---:|---:|---:|---:|
@@ -84,7 +111,7 @@ Here $\alpha_i$ balances the classes within each task, the squared hinge enforce
 | Ba et al.-style: frozen encoder, MLP → $(w, b)$, trained end-to-end | 0.838 | 0.959 | 0.908 | 0.809 | 0.560 |
 | + residual direction prior | 0.863 | 0.968 | 0.921 | 0.815 | 0.624 |
 | + cone-centering | 0.861 | 0.972 | 0.920 | 0.808 | 0.568 |
-| **+ fine-tuned prompt encoder (full model)** | **0.929** | **0.989** | **0.943** | **0.825** | 0.800 |
+| **+ fine-tuned prompt encoder (full model, v1)** | **0.929** | **0.989** | **0.943** | **0.825** | 0.800 |
 | supervised `LinearSVC` (upper bound) | 0.949 | 0.994 | 0.978 | 0.927 | 0.800 |
 
 <sub>Val = 200 held-out synthetic tasks; OOD = the 5 tasks above. One seed per row; the full model reproduces `exp10` (0.942 OOD AUC). Script: [`instant_svm/baselines.py`](instant_svm/baselines.py); raw results in `results/cmp_*.json`.</sub>
@@ -98,6 +125,8 @@ Training end-to-end on classification outcomes beats regressing onto SVM weights
 3. **Adversarial synthetic tasks are the unlock.** Training on public intent datasets alone gives 0.729 OOD AUC. Training on 2k synthetic tasks with hard negatives gives 0.947.
 4. **The residual prior beats scale.** `e5-base` with the residual skip (0.947 AUC) outperforms the 3× larger `e5-large` without it (0.922).
 5. **Cone-centering moves the operating point, not the ranking.** With a fine-tuned encoder (3 seeds), it raises OOD F1 at $t = 0$ from 0.737 ± 0.025 to 0.814 ± 0.009 at unchanged AUC (0.940 vs 0.937). It does this by recovering recall and gives up some hard-negative rejection (0.912 → 0.803). With a frozen encoder it has no effect.
+6. **More and harder tasks still pay off.** Moving from 2k `gpt-4o-mini` tasks to 8.9k `gpt-6-luna` tasks, with the recipe otherwise unchanged and 2,000 steps instead of 800, raises OOD AUC from 0.942 to 0.967 and F1 at $t = 0$ from 0.839 to 0.908. The generator, the data scale and the step count all changed together, so this experiment can't attribute the gain among them.
+7. **Templated descriptions make the model brittle to phrasing.** Trained only on "Detect when …"-style descriptions, the model collapses to near-chance (AUC 0.53) on `positive: … / negative: …` specs. Training on 15 varied descriptions per task makes rephrasing almost free on held-out tasks (−0.006 AUC), at a small cost on template-style and negated prompts.
 
 <details>
 <summary><b>Full ablation (exp1–exp10)</b></summary>
@@ -113,8 +142,12 @@ Training end-to-end on classification outcomes beats regressing onto SVM weights
 | `exp6` | 2k synth | bottleneck + distill | 0.929 / 0.987 | 0.945 | 0.741 | 0.904 |
 | `exp8` | 2k synth | + cone-centering | 0.937 / 0.989 | 0.939 | 0.780 | 0.880 |
 | `exp9` | 2k synth + 10% public | + cone-centering | 0.940 / 0.989 | 0.926 | 0.774 | 0.792 |
-| **`exp10`** | **2k synth + 5% public** | **+ cone-centering, 800 steps** | **0.928 / 0.986** | **0.942** | **0.839** | **0.792** |
+| `exp10` (v1) | 2k synth + 5% public | + cone-centering, 800 steps | 0.928 / 0.986 | 0.942 | 0.839 | 0.792 |
+| `exp12` | 8.9k v2 synth + 5% public, templated descriptions | `exp10` recipe, 2,000 steps | 0.904 / 0.980* | 0.967 | 0.908 | 0.840 |
+| **`exp11` (v2)** | **8.9k v2 synth + 5% public, 15 varied descriptions** | **`exp10` recipe, 2,000 steps** | **0.904 / 0.980*** | **0.965** | **0.896** | **0.824** |
 | oracle | supervised | `LinearSVC` | 0.953 / 0.994 | 0.978 | 0.927 | 0.800 |
+
+<sub>\* v2 runs are validated on 890 held-out v2 tasks, which are harder than the v1 validation tasks, so their validation scores aren't comparable with earlier rows. OOD columns are comparable throughout.</sub>
 
 Raw logs are in [`results/`](results/).
 </details>
@@ -136,59 +169,90 @@ Raw logs are in [`results/`](results/).
 **Polarity follows the prompt**, including negation:
 
 ```
-"Detect when a piece of text is happy"        ‖w‖=20.3  b=-2.04
-  +3.16  I just got the job offer and I can't stop smiling!
-  -0.80  Oh fantastic, my flight just got delayed another four hours.
-  -3.68  I'm really not happy with how this turned out.
+"Detect when a piece of text is happy"        ‖w‖=20.4  b=+0.57
+  +2.24  I just got the job offer and I can't stop smiling!
+  -0.81  Oh fantastic, my flight just got delayed another four hours.
+  -1.94  I'm really not happy with how this turned out.
 
-"Detect when a piece of text is NOT happy"    ‖w‖=17.7  b=-1.48
-  +2.64  I'm really not happy with how this turned out.
-  -1.56  I just got the job offer and I can't stop smiling!
+"Detect when a piece of text is NOT happy"    ‖w‖=19.0  b=+1.33
+  +2.05  I'm really not happy with how this turned out.
+  +0.22  Oh fantastic, my flight just got delayed another four hours.
+  -0.39  I just got the job offer and I can't stop smiling!
 ```
 
-More examples: [EXAMPLES.md](EXAMPLES.md) shows 12 detectors, including phishing, sarcasm, credential leaks and buying intent, with 0.897 mean AUC and six at 1.000.
+Negation is the weakest part of v2. The negated SVM flips correctly here, sarcasm included, but it under-scores sad or angry texts that don't say "not happy" (see [EXAMPLES.md §2](EXAMPLES.md)).
+
+More examples: [EXAMPLES.md](EXAMPLES.md) shows 12 detectors with v2, including phishing, sarcasm, credential leaks and buying intent: 80/96 correct at $t = 0$, 0.930 mean AUC (v1: 74/96, 0.897).
 
 ---
 
 ## Usage
 
+Pretrained weights: see the [model card](https://huggingface.co/willalexm/instant-svm) for loading v2 (or `revision="v1"`) from the Hub in Python. The CLI tools below take a local checkpoint from `instant_svm.train`.
+
 ```bash
 uv sync
 
-# compile + apply an SVM
-uv run python -m instant_svm.demo --checkpoint checkpoints/instant_svm_best.pt \
-  --description "Detect when a piece of text is arranging or rescheduling a meeting" \
+# compile + apply an SVM (any phrasing works)
+uv run python -m instant_svm.demo --checkpoint checkpoints/instant_svm_v2.pt \
+  --description "meeting scheduling / rescheduling" \
   --texts "Are you free for a quick sync tomorrow?" "The meeting went really well." \
   --save-svm checkpoints/meeting_svm.json
 
 # stress test + latency
-uv run python -m instant_svm.eval_stress --checkpoint checkpoints/instant_svm_best.pt --device cpu
+uv run python -m instant_svm.eval_stress --checkpoint checkpoints/instant_svm_v2.pt --device cpu
+
+# phrasing robustness (canonical vs rephrased descriptions)
+uv run python -m instant_svm.eval_phrasing --checkpoint checkpoints/instant_svm_v2.pt
 ```
 
 <details>
-<summary><b>Reproduce: generate data → gate → train (~52 s on a 3090)</b></summary>
+<summary><b>Reproduce v2: data → train (~22 min on an RTX 2060 SUPER)</b></summary>
+
+The quickest route uses the published data:
+
+```bash
+uv run python -c "from datasets import load_dataset; \
+  load_dataset('willalexm/instant-svm-tasks', 'gated', split='train').to_json('data/synthetic_gated_v2_final.jsonl')"
+```
+
+Or regenerate it yourself (roughly $6 of `gpt-6-luna` for generation, estimated from a pilot, plus about $2.60 for description rewrites):
 
 ```bash
 export OPENAI_API_KEY=...
-uv run python -m instant_svm.data_gen --output data/synthetic_raw.jsonl \
-  --llm-model gpt-6-luna --num-tasks 2000 --workers 30 --skip-quality-gate
+uv run python -u -m instant_svm.data_gen --output data/synthetic_raw_v2.jsonl \
+  --num-tasks 10000 --workers 30 --skip-quality-gate
+uv run python -u -m instant_svm.data_gen --gate-input data/synthetic_raw_v2.jsonl \
+  --output data/synthetic_gated_v2.jsonl --embed-model intfloat/e5-base-v2 --device cuda
+uv run python -m instant_svm.eval_phrasing --generate --gated data/synthetic_gated_v2.jsonl  # picks the 200 held-out tasks
+uv run python -u -m instant_svm.augment_descriptions \
+  --input data/synthetic_gated_v2.jsonl --output data/synthetic_gated_v2_desc.jsonl
+# then mark the held-out tasks (heldout_phrasing_eval=true) and merge, as in the published `gated` config
+```
 
-uv run python -m instant_svm.data_gen --gate-input data/synthetic_raw.jsonl \
-  --output data/synthetic_gated_2k.jsonl --embed-model intfloat/e5-base-v2 --device cuda
+Train. Tasks flagged `heldout_phrasing_eval` are excluded automatically:
 
+```bash
 uv run python -m instant_svm.train --embed-model intfloat/e5-base-v2 \
-  --synthetic-jsonl data/synthetic_gated_2k.jsonl --max-per-class 80 --synthetic-weight 0.95 \
+  --synthetic-jsonl data/synthetic_gated_v2_final.jsonl --max-per-class 80 --synthetic-weight 0.95 \
   --cone-center --hidden-mult 0 --dropout 0.20 --delta-reg 0.02 --l2-weight 2e-3 \
   --distill-weight 0.08 --n-pos 14 --n-hneg 5 --n-eneg 9 --lr 3e-4 --backbone-lr 2e-5 \
-  --trainable-layers -1 --steps 800 --batch-size 32 --eval-every 200 --device cuda
+  --trainable-layers -1 --steps 2000 --batch-size 32 --eval-every 250 --device cuda \
+  --run-name instant_svm_v2
 ```
+
+v1 (`exp10`) used the same command on the 2k `gpt-4o-mini` data with `--steps 800 --eval-every 200` (about 52 s on an RTX 3090).
 </details>
 
 ```
 instant_svm/model.py             hypernet, residual + cone-centering, SVM loss, GeneratedSVM
 instant_svm/train.py             function-space training, compositional augmentation
 instant_svm/data_gen.py          synthetic tasks + hard negatives, GPU quality gate
+instant_svm/augment_descriptions.py  rewrite task descriptions into varied styles
+instant_svm/eval_phrasing.py     phrasing-robustness eval (canonical vs rephrased)
+instant_svm/showcase.py          regenerate EXAMPLES.md from a checkpoint
 instant_svm/datasets_builder.py  public + synthetic loaders, embedding cache
+evals/                           hand-written OOD phrasings, held-out phrasing set
 benchmark_separability.py        embedder separability ceiling
 docs/                            paper, figures (python docs/figures.py)
 ```
