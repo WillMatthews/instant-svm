@@ -1,0 +1,162 @@
+{
+ "billing_dispute": {
+  "oracle_auc": 0.98,
+  "oracle_f1": 0.9048
+ },
+ "escalation_demand": {
+  "oracle_auc": 0.9263,
+  "oracle_f1": 0.8372
+ },
+ "shipping_problem": {
+  "oracle_auc": 0.9417,
+  "oracle_f1": 0.8571
+ },
+ "cancellation_intent": {
+  "oracle_auc": 0.99,
+  "oracle_f1": 0.9302
+ },
+ "price_negotiation": {
+  "oracle_auc": 0.892,
+  "oracle_f1": 0.7273
+ },
+ "employee_praise": {
+  "oracle_auc": 0.956,
+  "oracle_f1": 0.8571
+ },
+ "access_request": {
+  "oracle_auc": 0.86,
+  "oracle_f1": 0.8636
+ },
+ "out_of_office": {
+  "oracle_auc": 0.92,
+  "oracle_f1": 0.8095
+ },
+ "resignation_notice": {
+  "oracle_auc": 0.988,
+  "oracle_f1": 0.9048
+ },
+ "phishing_attempt": {
+  "oracle_auc": 0.9689,
+  "oracle_f1": 0.9231
+ },
+ "battery_life_complaint_review": {
+  "oracle_auc": 0.796,
+  "oracle_f1": 0.7442
+ },
+ "layoff_announcement_headline": {
+  "oracle_auc": 0.97,
+  "oracle_f1": 0.8696
+ },
+ "security_fix_commit": {
+  "oracle_auc": 0.898,
+  "oracle_f1": 0.8261
+ },
+ "db_connection_failure_log": {
+  "oracle_auc": 0.922,
+  "oracle_f1": 0.7805
+ },
+ "vegan_recipe": {
+  "oracle_auc": 0.892,
+  "oracle_f1": 0.75
+ },
+ "null_result_abstract": {
+  "oracle_auc": 0.958,
+  "oracle_f1": 0.8636
+ },
+ "tv_spoiler_post": {
+  "oracle_auc": 0.952,
+  "oracle_f1": 0.8696
+ },
+ "fully_remote_job_posting": {
+  "oracle_auc": 0.888,
+  "oracle_f1": 0.75
+ },
+ "pet_friendly_listing": {
+  "oracle_auc": 0.986,
+  "oracle_f1": 0.878
+ },
+ "known_limitation_code_comment": {
+  "oracle_auc": 0.768,
+  "oracle_f1": 0.6154
+ },
+ "sarcasm": {
+  "oracle_auc": 0.9688,
+  "oracle_f1": 0.9048
+ },
+ "hedging_uncertainty": {
+  "oracle_auc": 0.946,
+  "oracle_f1": 0.878
+ },
+ "passive_aggressive": {
+  "oracle_auc": 0.648,
+  "oracle_f1": 0.45
+ },
+ "first_person_apology": {
+  "oracle_auc": 0.876,
+  "oracle_f1": 0.8
+ },
+ "giving_advice": {
+  "oracle_auc": 0.91,
+  "oracle_f1": 0.9048
+ },
+ "future_prediction": {
+  "oracle_auc": 0.906,
+  "oracle_f1": 0.8
+ },
+ "rhetorical_question": {
+  "oracle_auc": 0.668,
+  "oracle_f1": 0.5909
+ },
+ "disagreement_reply": {
+  "oracle_auc": 0.884,
+  "oracle_f1": 0.7907
+ },
+ "boasting": {
+  "oracle_auc": 0.848,
+  "oracle_f1": 0.7273
+ },
+ "expressing_worry": {
+  "oracle_auc": 0.966,
+  "oracle_f1": 0.9302
+ },
+ "not_about_sports": {
+  "oracle_auc": 0.994,
+  "oracle_f1": 0.95
+ },
+ "customer_message_no_question": {
+  "oracle_auc": 0.996,
+  "oracle_f1": 0.9474
+ },
+ "not_about_weather": {
+  "oracle_auc": 1.0,
+  "oracle_f1": 0.9474
+ },
+ "food_complaint_not_price": {
+  "oracle_auc": 1.0,
+  "oracle_f1": 1.0
+ },
+ "job_posting_not_remote": {
+  "oracle_auc": 0.974,
+  "oracle_f1": 0.9
+ },
+ "bug_report_not_crash": {
+  "oracle_auc": 0.916,
+  "oracle_f1": 0.8571
+ },
+ "mentions_cat_dog_or_horse": {
+  "oracle_auc": 0.898,
+  "oracle_f1": 0.8095
+ },
+ "cancellation_refund_or_chargeback": {
+  "oracle_auc": 0.988,
+  "oracle_f1": 0.9268
+ },
+ "about_health_or_medicine": {
+  "oracle_auc": 0.978,
+  "oracle_f1": 0.9302
+ },
+ "about_money": {
+  "oracle_auc": 1.0,
+  "oracle_f1": 1.0
+ }
+}

@@ -82,6 +82,8 @@ class InstantSVMHypernet(nn.Module):
         trainable_layers: int | None = None,
         use_residual_w: bool = True,
         init_w_scale: float = 6.0,
+        prior_name: str | None = None,
+        grad_checkpointing: bool = False,
     ) -> None:
         super().__init__()
         self.backbone_name = backbone_name
@@ -94,6 +96,22 @@ class InstantSVMHypernet(nn.Module):
         except TypeError:
             self.encoder = AutoModel.from_pretrained(backbone_name)
         hidden_size = int(self.encoder.config.hidden_size)
+        if grad_checkpointing:
+            self.encoder.gradient_checkpointing_enable()
+
+        # Optional frozen "prior" encoder living in the target embedding space (e.g. e5-base when the
+        # trainable prompt encoder is e5-large): it supplies the residual direction, so a larger or
+        # different prompt encoder keeps the semantic prior that the residual skip relies on.
+        self.prior_name = prior_name
+        self.prior_encoder = None
+        if prior_name:
+            self.prior_tokenizer = AutoTokenizer.from_pretrained(prior_name)
+            self.prior_encoder = AutoModel.from_pretrained(prior_name)
+            for p_ in self.prior_encoder.parameters():
+                p_.requires_grad = False
+            prior_dim = int(self.prior_encoder.config.hidden_size)
+            if prior_dim != target_dim:
+                raise ValueError(f"prior encoder dim {prior_dim} != target_dim {target_dim}")
 
         if trainable_layers is not None:
             self._freeze_bottom_layers(trainable_layers)
@@ -111,7 +129,7 @@ class InstantSVMHypernet(nn.Module):
         nn.init.zeros_(self.head[-1].weight)
         nn.init.zeros_(self.head[-1].bias)
 
-        self.use_residual_w = use_residual_w and (hidden_size == target_dim)
+        self.use_residual_w = use_residual_w and (hidden_size == target_dim or self.prior_encoder is not None)
         if self.use_residual_w:
             self.residual_scale = nn.Parameter(torch.tensor(init_w_scale, dtype=torch.float32))
             self.residual_bias = nn.Parameter(torch.tensor(-init_w_scale * 0.78, dtype=torch.float32))
@@ -163,10 +181,22 @@ class InstantSVMHypernet(nn.Module):
                 for p in mod.parameters():
                     p.requires_grad = True
 
+    def tokenize(self, descriptions: list[str], device, max_length: int = 96) -> dict:
+        toks = self.tokenizer(descriptions, padding=True, truncation=True, max_length=max_length,
+                              return_tensors="pt").to(device)
+        out = {"input_ids": toks["input_ids"], "attention_mask": toks["attention_mask"]}
+        if self.prior_encoder is not None:
+            pt = self.prior_tokenizer(descriptions, padding=True, truncation=True, max_length=max_length,
+                                      return_tensors="pt").to(device)
+            out["prior_input_ids"], out["prior_attention_mask"] = pt["input_ids"], pt["attention_mask"]
+        return out
+
     def forward(
         self,
         input_ids: torch.Tensor,
         attention_mask: torch.Tensor,
+        prior_input_ids: torch.Tensor | None = None,
+        prior_attention_mask: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
         if self.pooling == "cls":
@@ -179,7 +209,15 @@ class InstantSVMHypernet(nn.Module):
         delta_b = raw[:, self.target_dim]
 
         if self.use_residual_w:
-            h_unit = F.normalize(h, p=2, dim=-1)
+            h_res = h
+            if self.prior_encoder is not None:
+                if prior_input_ids is None:
+                    raise ValueError("this hypernet has a prior encoder: call it with tokenize(...) outputs")
+                with torch.no_grad():
+                    self.prior_encoder.eval()
+                    po = self.prior_encoder(input_ids=prior_input_ids, attention_mask=prior_attention_mask)
+                    h_res = _mean_pool(po.last_hidden_state, prior_attention_mask).to(h.dtype)
+            h_unit = F.normalize(h_res, p=2, dim=-1)
             w = delta_w + self.residual_scale * h_unit
             b = delta_b + self.residual_bias
         else:
@@ -204,14 +242,7 @@ class InstantSVMHypernet(nn.Module):
         self.eval()
         if device is None:
             device = next(self.parameters()).device
-        toks = self.tokenizer(
-            descriptions,
-            padding=True,
-            truncation=True,
-            max_length=max_length,
-            return_tensors="pt",
-        ).to(device)
-        w, b = self.forward(toks["input_ids"], toks["attention_mask"])
+        w, b = self.forward(**self.tokenize(descriptions, device, max_length=max_length))
         w_np = w.detach().cpu().float().numpy()
         b_np = b.detach().cpu().float().numpy()
         return [

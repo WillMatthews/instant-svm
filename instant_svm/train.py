@@ -410,6 +410,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train InstantSVMHypernet (CPU PoC or GPU full run).")
     parser.add_argument("--embed-model", default="intfloat/e5-base-v2", help="Frozen text_embed model")
     parser.add_argument("--backbone-model", default=None, help="Hypernet text encoder (defaults to --embed-model)")
+    parser.add_argument("--prior-model", default=None,
+                        help="Frozen encoder in the target space supplying the residual direction (e.g. --embed-model) "
+                             "when --backbone-model differs from it")
+    parser.add_argument("--grad-checkpointing", action="store_true", help="Trade compute for activation memory")
     parser.add_argument("--synthetic-jsonl", type=Path, default=None, help="Optional synthetic tasks JSONL from data_gen.py")
     parser.add_argument("--no-public", action="store_true", help="Train exclusively on --synthetic-jsonl without public datasets")
     parser.add_argument("--synthetic-weight", type=float, default=0.85, help="Sampling share for synthetic tasks when mixed with public")
@@ -446,6 +450,9 @@ def main() -> None:
     random.seed(args.seed)
 
     device = torch.device(args.device)
+    from instant_svm.gpu import limit_gpu
+
+    limit_gpu(args.device)
     backbone_name = args.backbone_model or args.embed_model
     text_prefix, desc_prefix = get_prefixes(args.embed_model)
     _, backbone_desc_prefix = get_prefixes(backbone_name)
@@ -520,7 +527,9 @@ def main() -> None:
         dropout=args.dropout,
         pooling=pooling,
         trainable_layers=trainable_layers,
-        use_residual_w=(backbone_name == args.embed_model) and not args.no_residual,
+        use_residual_w=(backbone_name == args.embed_model or bool(args.prior_model)) and not args.no_residual,
+        prior_name=args.prior_model,
+        grad_checkpointing=args.grad_checkpointing,
     ).to(device)
     if args.cone_center:
         bg_mean = bundle.embeddings[sampler.easy_pool].mean(axis=0).astype(np.float32)
@@ -584,20 +593,14 @@ def main() -> None:
             rng=rng,
             py_rng=py_rng,
         )
-        toks = hypernet.tokenizer(
-            descs,
-            padding=True,
-            truncation=True,
-            max_length=96,
-            return_tensors="pt",
-        ).to(device)
+        toks = hypernet.tokenize(descs, device, max_length=96)
         bx = bx.to(device, non_blocking=True)
         by = by.to(device, non_blocking=True)
         oracle_w = oracle_w.to(device, non_blocking=True)
 
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
-            w, b = hypernet(toks["input_ids"], toks["attention_mask"])
+            w, b = hypernet(**toks)
             loss, metrics = compute_hypernet_loss(
                 w=w,
                 b=b,
@@ -643,6 +646,7 @@ def main() -> None:
                             "text_prefix": text_prefix,
                             "desc_prefix": backbone_desc_prefix,
                             "use_residual_w": hypernet.use_residual_w,
+                            "prior_model": args.prior_model,
                             "use_cone_centering": hypernet.use_cone_centering,
                         },
                         "step": step,
