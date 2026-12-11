@@ -1,0 +1,3505 @@
+{
+ "model": "weight-flow",
+ "checkpoint": "checkpoints/wflow.pt",
+ "uncertainty": {
+  "ood40": -0.26811764183536907,
+  "heldout": -0.2890606196783585
+ },
+ "ood5": {
+  "canonical": {
+   "auc": 0.9208000000000001,
+   "f1": 0.7646903205726735,
+   "hn_acc": 0.632,
+   "n": 5
+  },
+  "label": {
+   "auc": 0.8850999999999999,
+   "f1": 0.7549116625464907,
+   "hn_acc": 0.5919999999999999,
+   "n": 5
+  },
+  "terse_lower": {
+   "auc": 0.9209999999999999,
+   "f1": 0.7833983420381956,
+   "hn_acc": 0.5999999999999999,
+   "n": 5
+  },
+  "typo": {
+   "auc": 0.8426,
+   "f1": 0.6948983213146585,
+   "hn_acc": 0.576,
+   "n": 5
+  },
+  "colleague": {
+   "auc": 0.889,
+   "f1": 0.7424711582481708,
+   "hn_acc": 0.584,
+   "n": 5
+  },
+  "question": {
+   "auc": 0.9222999999999999,
+   "f1": 0.8013420343405997,
+   "hn_acc": 0.648,
+   "n": 5
+  },
+  "persona": {
+   "auc": 0.8902000000000001,
+   "f1": 0.6864083029049624,
+   "hn_acc": 0.608,
+   "n": 5
+  },
+  "spec_long": {
+   "auc": 0.9021999999999999,
+   "f1": 0.7699350426430818,
+   "hn_acc": 0.568,
+   "n": 5
+  },
+  "pos_neg": {
+   "auc": 0.8994,
+   "f1": 0.8086563396442914,
+   "hn_acc": 0.728,
+   "n": 5
+  },
+  "exclusion": {
+   "auc": 0.8629,
+   "f1": 0.7663528715330209,
+   "hn_acc": 0.72,
+   "n": 5
+  },
+  "noun_phrase": {
+   "auc": 0.9059999999999999,
+   "f1": 0.793788180145354,
+   "hn_acc": 0.6159999999999999,
+   "n": 5
+  },
+  "_rephrased": {
+   "auc": 0.89207,
+   "f1": 0.7602162255358825,
+   "hn_acc": 0.6239999999999999
+  },
+  "_per_task_canonical": [
+   {
+    "task": "happy",
+    "auc": 0.9585,
+    "f1": 0.75,
+    "hn_acc": 0.72
+   },
+   {
+    "task": "meeting_logistics",
+    "auc": 0.8825,
+    "f1": 0.7037037037037037,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "action_request",
+    "auc": 0.9405,
+    "f1": 0.7647058823529411,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "bug_report",
+    "auc": 0.87,
+    "f1": 0.7764705882352941,
+    "hn_acc": 0.68
+   },
+   {
+    "task": "urgency",
+    "auc": 0.9525,
+    "f1": 0.8285714285714286,
+    "hn_acc": 0.96
+   }
+  ],
+  "_n_tasks": 5
+ },
+ "ood40": {
+  "canonical": {
+   "auc": 0.7670343567251462,
+   "f1": 0.6667817357404658,
+   "hn_acc": 0.6208333333333333,
+   "n": 40
+  },
+  "label": {
+   "auc": 0.7562758406432749,
+   "f1": 0.6144528255239852,
+   "hn_acc": 0.674404761904762,
+   "n": 40
+  },
+  "terse_lower": {
+   "auc": 0.7696902412280702,
+   "f1": 0.6185036591139379,
+   "hn_acc": 0.6776190476190476,
+   "n": 40
+  },
+  "typo": {
+   "auc": 0.7724153508771929,
+   "f1": 0.6334855650840518,
+   "hn_acc": 0.667142857142857,
+   "n": 40
+  },
+  "colleague": {
+   "auc": 0.7678348684210526,
+   "f1": 0.6765499480434043,
+   "hn_acc": 0.6276190476190475,
+   "n": 40
+  },
+  "question": {
+   "auc": 0.7655679093567251,
+   "f1": 0.635481568486621,
+   "hn_acc": 0.6708333333333333,
+   "n": 40
+  },
+  "persona": {
+   "auc": 0.745035197368421,
+   "f1": 0.6369916849079594,
+   "hn_acc": 0.6339285714285715,
+   "n": 40
+  },
+  "spec_long": {
+   "auc": 0.7555646564327485,
+   "f1": 0.6504747438460694,
+   "hn_acc": 0.5920238095238096,
+   "n": 40
+  },
+  "pos_neg": {
+   "auc": 0.758187317251462,
+   "f1": 0.648237332332844,
+   "hn_acc": 0.6211904761904762,
+   "n": 40
+  },
+  "exclusion": {
+   "auc": 0.761781067251462,
+   "f1": 0.6649114824349962,
+   "hn_acc": 0.6276190476190476,
+   "n": 40
+  },
+  "noun_phrase": {
+   "auc": 0.7731985745614034,
+   "f1": 0.6514756900643001,
+   "hn_acc": 0.6508333333333333,
+   "n": 40
+  },
+  "_rephrased": {
+   "auc": 0.7625551023391813,
+   "f1": 0.643056449983817,
+   "hn_acc": 0.6443214285714285
+  },
+  "_per_task_canonical": [
+   {
+    "task": "billing_dispute",
+    "auc": 0.9339999999999999,
+    "f1": 0.625,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "escalation_demand",
+    "auc": 0.8652631578947367,
+    "f1": 0.75,
+    "hn_acc": 0.6666666666666666
+   },
+   {
+    "task": "shipping_problem",
+    "auc": 0.7958333333333334,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.7857142857142857
+   },
+   {
+    "task": "cancellation_intent",
+    "auc": 0.986,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.9333333333333333
+   },
+   {
+    "task": "price_negotiation",
+    "auc": 0.876,
+    "f1": 0.6909090909090909,
+    "hn_acc": 0.4666666666666667
+   },
+   {
+    "task": "employee_praise",
+    "auc": 0.884,
+    "f1": 0.76,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "access_request",
+    "auc": 0.9179999999999999,
+    "f1": 0.9090909090909091,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "out_of_office",
+    "auc": 0.7040000000000001,
+    "f1": 0.5,
+    "hn_acc": 0.8666666666666667
+   },
+   {
+    "task": "resignation_notice",
+    "auc": 0.978,
+    "f1": 0.9047619047619048,
+    "hn_acc": 0.8666666666666667
+   },
+   {
+    "task": "phishing_attempt",
+    "auc": 0.9844444444444445,
+    "f1": 0.8181818181818182,
+    "hn_acc": 0.4666666666666667
+   },
+   {
+    "task": "battery_life_complaint_review",
+    "auc": 0.744,
+    "f1": 0.7555555555555555,
+    "hn_acc": 0.7333333333333333
+   },
+   {
+    "task": "layoff_announcement_headline",
+    "auc": 0.984,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "security_fix_commit",
+    "auc": 0.418,
+    "f1": 0.4489795918367347,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "db_connection_failure_log",
+    "auc": 0.694,
+    "f1": 0.4375,
+    "hn_acc": 0.7333333333333333
+   },
+   {
+    "task": "vegan_recipe",
+    "auc": 0.73,
+    "f1": 0.6031746031746031,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "null_result_abstract",
+    "auc": 0.756,
+    "f1": 0.5294117647058824,
+    "hn_acc": 0.7333333333333333
+   },
+   {
+    "task": "tv_spoiler_post",
+    "auc": 0.7599999999999999,
+    "f1": 0.6976744186046512,
+    "hn_acc": 0.8666666666666667
+   },
+   {
+    "task": "fully_remote_job_posting",
+    "auc": 0.27,
+    "f1": 0.5263157894736842,
+    "hn_acc": 0.13333333333333333
+   },
+   {
+    "task": "pet_friendly_listing",
+    "auc": 0.716,
+    "f1": 0.7111111111111111,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "known_limitation_code_comment",
+    "auc": 0.906,
+    "f1": 0.7755102040816326,
+    "hn_acc": 0.6666666666666666
+   },
+   {
+    "task": "sarcasm",
+    "auc": 0.9958333333333333,
+    "f1": 0.851063829787234,
+    "hn_acc": 0.7142857142857143
+   },
+   {
+    "task": "hedging_uncertainty",
+    "auc": 0.9480000000000001,
+    "f1": 0.8163265306122449,
+    "hn_acc": 0.6666666666666666
+   },
+   {
+    "task": "passive_aggressive",
+    "auc": 0.7560000000000001,
+    "f1": 0.6923076923076923,
+    "hn_acc": 0.26666666666666666
+   },
+   {
+    "task": "first_person_apology",
+    "auc": 0.884,
+    "f1": 0.8,
+    "hn_acc": 0.8666666666666667
+   },
+   {
+    "task": "giving_advice",
+    "auc": 0.9299999999999999,
+    "f1": 0.6206896551724138,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "future_prediction",
+    "auc": 0.718,
+    "f1": 0.6530612244897959,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "rhetorical_question",
+    "auc": 0.844,
+    "f1": 0.7368421052631579,
+    "hn_acc": 0.8666666666666667
+   },
+   {
+    "task": "disagreement_reply",
+    "auc": 0.904,
+    "f1": 0.7906976744186046,
+    "hn_acc": 0.6666666666666666
+   },
+   {
+    "task": "boasting",
+    "auc": 0.84,
+    "f1": 0.6976744186046512,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "expressing_worry",
+    "auc": 0.982,
+    "f1": 0.9523809523809523,
+    "hn_acc": 0.9333333333333333
+   },
+   {
+    "task": "not_about_sports",
+    "auc": 0.42,
+    "f1": 0.6333333333333333,
+    "hn_acc": 0.26666666666666666
+   },
+   {
+    "task": "customer_message_no_question",
+    "auc": 0.18200000000000002,
+    "f1": 0.18181818181818182,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "not_about_weather",
+    "auc": 0.574,
+    "f1": 0.625,
+    "hn_acc": 0.06666666666666667
+   },
+   {
+    "task": "food_complaint_not_price",
+    "auc": 0.814,
+    "f1": 0.6545454545454545,
+    "hn_acc": 0.2
+   },
+   {
+    "task": "job_posting_not_remote",
+    "auc": 0.864,
+    "f1": 0.6779661016949152,
+    "hn_acc": 0.13333333333333333
+   },
+   {
+    "task": "bug_report_not_crash",
+    "auc": 0.548,
+    "f1": 0.5957446808510638,
+    "hn_acc": 0.2
+   },
+   {
+    "task": "mentions_cat_dog_or_horse",
+    "auc": 0.6100000000000001,
+    "f1": 0.6,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "cancellation_refund_or_chargeback",
+    "auc": 0.8,
+    "f1": 0.7017543859649122,
+    "hn_acc": 0.06666666666666667
+   },
+   {
+    "task": "about_health_or_medicine",
+    "auc": 0.612,
+    "f1": 0.16666666666666666,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "about_money",
+    "auc": 0.552,
+    "f1": 0.35714285714285715,
+    "hn_acc": 0.9333333333333333
+   }
+  ],
+  "_n_tasks": 40
+ },
+ "heldout": {
+  "canonical": {
+   "auc": 0.9500624999999999,
+   "f1": 0.8882558922502295,
+   "hn_acc": 0.8354166666666666,
+   "n": 200
+  },
+  "label": {
+   "auc": 0.9245208333333335,
+   "f1": 0.8108786070506233,
+   "hn_acc": 0.8371249999999999,
+   "n": 200
+  },
+  "terse_lower": {
+   "auc": 0.9386892361111111,
+   "f1": 0.8463907046777845,
+   "hn_acc": 0.8494166666666666,
+   "n": 200
+  },
+  "typo": {
+   "auc": 0.9483107638888889,
+   "f1": 0.8823105525725312,
+   "hn_acc": 0.8304166666666666,
+   "n": 200
+  },
+  "colleague": {
+   "auc": 0.9505243055555556,
+   "f1": 0.8854412406647996,
+   "hn_acc": 0.8334166666666667,
+   "n": 200
+  },
+  "question": {
+   "auc": 0.9508767361111111,
+   "f1": 0.8879656746550343,
+   "hn_acc": 0.8323750000000001,
+   "n": 200
+  },
+  "persona": {
+   "auc": 0.9509878472222222,
+   "f1": 0.8865610330845795,
+   "hn_acc": 0.836125,
+   "n": 200
+  },
+  "pos_neg": {
+   "auc": 0.9500868055555556,
+   "f1": 0.8878335395363895,
+   "hn_acc": 0.8346666666666667,
+   "n": 200
+  },
+  "exclusion": {
+   "auc": 0.9506597222222223,
+   "f1": 0.8836479125785024,
+   "hn_acc": 0.8386250000000001,
+   "n": 200
+  },
+  "_rephrased": {
+   "auc": 0.9455820312500001,
+   "f1": 0.8713786581025305,
+   "hn_acc": 0.8365208333333333
+  },
+  "_per_task_canonical": [
+   {
+    "task": "Detect when a message offers or requests an available parking space.",
+    "auc": 0.8541666666666667,
+    "f1": 0.7659574468085106,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a post reveals a major plot twist or character death in a named film, show, book, or game without marking it as a spoiler.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a customer says the return portal will not accept their order or item and asks for help starting a return.",
+    "auc": 0.9791666666666666,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a report says a government has introduced legislation to expand or restrict access to mail-in voting.",
+    "auc": 0.9958333333333333,
+    "f1": 0.8571428571428571,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect whether an incoming message asks what rules or requirements apply to a specified application, submission, or activity.",
+    "auc": 0.9604166666666666,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message requests a meeting specifically to review or rehearse a presentation before its delivery date.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a reviewer reports that a garment\u2019s sleeves are too short or too long even though its overall size is otherwise suitable.",
+    "auc": 0.8604166666666667,
+    "f1": 0.84,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect messages that solicit payment for a supposed lottery prize while stating that the recipient must first cover taxes or processing charges.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9090909090909091,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a customer criticizes a business for delivering an order later than the promised delivery window.",
+    "auc": 0.9145833333333333,
+    "f1": 0.8085106382978723,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message recommends using spaced repetition to review academic material over time.",
+    "auc": 0.9625000000000001,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message reports that a bank transfer is pending longer than expected.",
+    "auc": 0.8291666666666667,
+    "f1": 0.7547169811320755,
+    "hn_acc": 0.55
+   },
+   {
+    "task": "Detect when a message reports that remote desktop or virtual desktop access fails to start or disconnects unexpectedly.",
+    "auc": 0.95,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message asks someone to page or escalate to the on-call engineer about a software failure.",
+    "auc": 0.9312499999999999,
+    "f1": 0.8363636363636363,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect whether a message reports that a software defect causes a user to be unexpectedly logged out or lose an active session.",
+    "auc": 0.9562499999999999,
+    "f1": 0.8372093023255814,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a student asks someone to complete an assignment on their behalf.",
+    "auc": 0.8624999999999999,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect whether a message reports that a software interface's drag-and-drop interaction fails to move or reorder an item.",
+    "auc": 0.8416666666666666,
+    "f1": 0.7555555555555555,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer asks how to return an item without a receipt or order number.",
+    "auc": 0.9375,
+    "f1": 0.8372093023255814,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a person expresses pride in repairing, building, or making something themselves.",
+    "auc": 0.99375,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message uses a deferential or indirect phrasing to soften a request rather than stating it as a command.",
+    "auc": 0.96875,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks whether a contract\u2019s entire-agreement clause overrides promises made during negotiations.",
+    "auc": 0.9437500000000001,
+    "f1": 0.851063829787234,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message asks someone for an update on the progress, status, or expected completion of an ongoing matter, excluding requests to confirm receipt of a particular item.",
+    "auc": 0.9666666666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect whether a message asks an employee to report a login notification they do not recognize, without asking them to approve or reject an authentication prompt.",
+    "auc": 0.8395833333333332,
+    "f1": 0.5555555555555556,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message asks how to set a savings target and determine the regular contribution needed to reach it by a chosen date.",
+    "auc": 0.9708333333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message complains that a business repeatedly gives assurances that the problem is being handled without providing an update or outcome.",
+    "auc": 0.9770833333333333,
+    "f1": 0.9166666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a reviewer reports that a product\u2019s reusable fasteners, such as snaps or hook-and-loop closures, stop fastening securely with ordinary use.",
+    "auc": 0.9604166666666666,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a prospect confirms attendance at a scheduled demo.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer asks for the seller to reconsider a denied return or refund request.",
+    "auc": 0.8937499999999999,
+    "f1": 0.7441860465116279,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message reports that a payment or bank transfer is suspected to be fraudulent and asks the recipient to stop or verify it immediately.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a flight is diverting to an airport other than its planned destination.",
+    "auc": 0.9854166666666666,
+    "f1": 0.8,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect whether a message asks to repair or replace a residential washing machine or clothes dryer.",
+    "auc": 0.975,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer praises a business for using environmentally responsible materials or practices.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a report states that a named community has begun receiving drinking water from a newly completed treatment plant.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message apologizes for a delayed reply and acknowledges the inconvenience it caused.",
+    "auc": 0.9875,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect whether a message asks how to identify and cancel unused paid subscriptions to reduce monthly expenses.",
+    "auc": 0.9708333333333333,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a post discusses a team's tactics or formation used during a specific match.",
+    "auc": 0.9375,
+    "f1": 0.8,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a student asks for a worked example similar to, but not identical to, a homework problem.",
+    "auc": 0.8770833333333333,
+    "f1": 0.8181818181818182,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a manager informs staff of a change to the company\u2019s attendance or lateness policy.",
+    "auc": 0.9874999999999999,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message reports that a software defect breaks keyboard navigation, screen-reader support, or another accessibility behavior.",
+    "auc": 0.9354166666666666,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message instructs someone to connect an unknown USB device to a work computer to access files or install software.",
+    "auc": 0.9937499999999999,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when someone asks for a meal or recipe that limits carbohydrates for diabetes management.",
+    "auc": 0.9874999999999999,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect whether a message reports that a traffic signal is out at a busy intersection and urges drivers to proceed cautiously or avoid the area.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect whether a message reports that an elevator is stuck with people inside and requests prompt rescue or assistance.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks a friend to serve as a reference or provide personal support for an important occasion.",
+    "auc": 1.0,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message expresses strong approval of a business\u2019s overall experience without naming a specific product feature or employee.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message warmly remembers a past holiday or seasonal tradition from childhood.",
+    "auc": 0.9874999999999999,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer escalates a complaint by asking to speak with a supervisor.",
+    "auc": 0.9,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks to add or remove a signature requirement or other delivery restriction for a shipment.",
+    "auc": 0.75625,
+    "f1": 0.6808510638297872,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks to coordinate a meeting with a participant who has limited daily availability due to a temporary schedule.",
+    "auc": 0.975,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when someone asks family members to coordinate caregiving duties for a relative.",
+    "auc": 0.9395833333333332,
+    "f1": 0.84,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect whether a message reports that a software application's copy-and-paste, clipboard, or text-selection behavior is broken.",
+    "auc": 0.9604166666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when an instructor announces the format of an upcoming exam, such as multiple choice or essays.",
+    "auc": 0.775,
+    "f1": 0.6190476190476191,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message reports that a shipment's tracking status has not changed for an unusually long time.",
+    "auc": 0.9520833333333333,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks permission before sharing a personal story as a way to relate to someone else\u2019s difficulty.",
+    "auc": 0.8916666666666666,
+    "f1": 0.8518518518518519,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when someone sends a reminder asking invitees to RSVP to a social event by a stated deadline.",
+    "auc": 0.9437500000000001,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a reply conveys genuine encouragement by affirming that someone is capable of handling a difficult challenge.",
+    "auc": 0.90625,
+    "f1": 0.8518518518518519,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when someone asks a clinician to review or complete a disability-benefits form.",
+    "auc": 0.9770833333333334,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a buyer complains that an order arrived later than the estimated delivery date.",
+    "auc": 0.91875,
+    "f1": 0.851063829787234,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when someone asks how to book a vaccination appointment or which vaccines they may need.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a text uses internet slang or chat abbreviations such as \u201cbtw,\u201d \u201ctbh,\u201d or \u201clol.\u201d",
+    "auc": 0.9958333333333333,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a customer says a payment authorization hold has not been released.",
+    "auc": 0.7729166666666667,
+    "f1": 0.7916666666666666,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect whether a message explicitly promises that the sender will complete a specific action.",
+    "auc": 0.9895833333333333,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a student asks which calculator or other equipment is permitted during an exam.",
+    "auc": 0.9020833333333333,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports that a shipment is held for customs sanctions or restricted-party screening.",
+    "auc": 0.96875,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message asks whether a place or service is accessible to people with a specified mobility need.",
+    "auc": 0.9625,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks how to pay a speeding or red-light camera citation or check its deadline.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a customer asks the seller to resend a receipt or order confirmation for a completed purchase.",
+    "auc": 0.8854166666666667,
+    "f1": 0.8235294117647058,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a prospect asks whether the vendor can provide a discount in exchange for a longer payment commitment upfront.",
+    "auc": 0.9729166666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a person asks for help writing a note to express pride in someone else's personal growth.",
+    "auc": 0.9354166666666667,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect whether a message reports that a software interface's button or control is unresponsive when clicked or tapped.",
+    "auc": 0.9770833333333333,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message says the sender cannot determine the exact quantity of a specified item or resource.",
+    "auc": 0.9645833333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when an email uses passive-aggressive wording to complain that a recipient leaves shared spaces dirty after using them.",
+    "auc": 0.9125,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message asks a teacher or school staff member to explain a student\u2019s attendance, grade, or classroom progress, excluding requests to coordinate school pickup or childcare.",
+    "auc": 0.76875,
+    "f1": 0.4117647058823529,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a reviewer says an item\u2019s neckline, waistband, or other opening fits uncomfortably.",
+    "auc": 0.9979166666666667,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect posts that repeatedly advertise the author's own product, service, or paid offering.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect whether a message reports that a software application fails to retain data entered into a form when the user navigates away and returns.",
+    "auc": 0.9624999999999999,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether an incoming message asks for advice about how to prioritize several competing tasks or obligations.",
+    "auc": 0.9916666666666667,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses disgust at the sight or smell of vomit.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks a carrier or supplier to confirm the date and time a shipment was actually collected.",
+    "auc": 0.9479166666666666,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks someone to add, remove, or change information in a record or document.",
+    "auc": 0.9562499999999999,
+    "f1": 0.9166666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message reports that a software security defect lets a user access another user's private data or account.",
+    "auc": 0.9479166666666667,
+    "f1": 0.8636363636363636,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message agrees to accept the terms of a named contract or agreement.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that an order is partially fulfilled and the remaining items will ship separately.",
+    "auc": 0.8187500000000001,
+    "f1": 0.3448275862068966,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a project update reports that a decision has been reversed or superseded by a later decision.",
+    "auc": 0.9854166666666667,
+    "f1": 0.8636363636363636,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when someone asks for a copy of an imaging study itself, such as an X-ray or MRI image.",
+    "auc": 0.8875,
+    "f1": 0.8627450980392157,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a comment skeptically questions whether a testimonial or endorsement is unbiased.",
+    "auc": 0.8520833333333333,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect whether a message asks someone to include a production secret, such as a database password, in a source-code file or configuration committed to a repository.",
+    "auc": 0.9520833333333334,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message asks someone to confirm whether a recent deployment caused a software failure.",
+    "auc": 0.96875,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when text requests an explanation of a platform\u2019s content moderation decision or appeal process.",
+    "auc": 0.8937499999999999,
+    "f1": 0.8627450980392157,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a regulator changes rules governing short selling, margin, or securities lending.",
+    "auc": 0.9833333333333333,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message uses a casual sign-off such as \u201cCheers,\u201d \u201cTalk soon,\u201d or \u201cSee ya.\u201d",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a customer message explicitly expresses anger about a product, service, or support interaction.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when an employee asks to carry unused vacation days into the next leave year.",
+    "auc": 0.9458333333333333,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when an employee asks about eligibility for jury duty or military leave.",
+    "auc": 0.9562499999999999,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks whether tap water in a named community is safe to drink after a contamination report.",
+    "auc": 0.8854166666666666,
+    "f1": 0.7441860465116279,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message reports that a software system truncates or corrupts files during upload or download.",
+    "auc": 0.9229166666666666,
+    "f1": 0.8444444444444444,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message asks the recipient to edit text for grammar, spelling, or style.",
+    "auc": 0.9104166666666667,
+    "f1": 0.7804878048780488,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message invites people to attend a public tabletop game session or hobby meetup.",
+    "auc": 0.9875,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect whether a message asks to change or forward residential mail after moving to a new address.",
+    "auc": 0.98125,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a reviewer describes damage caused by normal use rather than an accident or misuse.",
+    "auc": 0.84375,
+    "f1": 0.8,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a reviewer says the change breaks an existing test or causes the test suite to fail.",
+    "auc": 0.9395833333333334,
+    "f1": 0.8679245283018868,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message expresses embarrassment about being caught in a lie or exaggeration.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect whether a message reports damage to a rented or borrowed item and asks how to document, repair, or resolve it, excluding reports of a vehicle breakdown.",
+    "auc": 0.9520833333333334,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when someone asks how to manage a nosebleed or prevent it from recurring.",
+    "auc": 1.0,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks to move a purchase order\u2019s delivery date earlier or later after the supplier has committed to it.",
+    "auc": 0.9729166666666667,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a text states its claims with categorical certainty, using phrases such as \u201cthere is no doubt\u201d or \u201cthis will always.\u201d",
+    "auc": 0.9270833333333334,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a student asks how to register for a course or join a course waitlist.",
+    "auc": 0.95,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when someone asks about testing or treatment for high blood pressure or abnormal blood pressure readings.",
+    "auc": 0.9729166666666667,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a recipe instructs the reader to chop, dice, or mince an ingredient.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a post asks for recommendations of nonfiction books written for readers with no prior knowledge of the subject.",
+    "auc": 0.9229166666666667,
+    "f1": 0.84,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a customer criticizes a business for failing to treat a complaint as seriously as the customer believes it deserves.",
+    "auc": 0.9083333333333333,
+    "f1": 0.6666666666666666,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a diner criticizes a restaurant for taking an unusually long time to bring the food after ordering.",
+    "auc": 0.9083333333333333,
+    "f1": 0.8363636363636363,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a student asks how to find peer-reviewed research articles on a specific topic.",
+    "auc": 0.9479166666666667,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect whether a message promises to compensate someone if a stated loss or problem occurs.",
+    "auc": 0.9916666666666667,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a gamer reports that matchmaking is repeatedly placing them in games with severe latency.",
+    "auc": 0.9604166666666667,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a project update reports that the project's budget forecast has increased or decreased.",
+    "auc": 0.9541666666666666,
+    "f1": 0.717948717948718,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a manager communicates a formal performance rating or score to an employee.",
+    "auc": 0.9562499999999999,
+    "f1": 0.9166666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a project message reports that a formal change request has been rejected.",
+    "auc": 0.9270833333333333,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect whether a message asks an employee to change payment instructions or bank details based on an unexpected email from a supposed executive or vendor.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when someone tells a friend they cannot attend a celebration because they will be traveling.",
+    "auc": 0.8395833333333333,
+    "f1": 0.7755102040816326,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a traveler asks whether a border crossing is open or what its operating hours are.",
+    "auc": 0.8395833333333333,
+    "f1": 0.6818181818181818,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when someone asks whether a restaurant is wheelchair-accessible.",
+    "auc": 0.9916666666666667,
+    "f1": 0.8837209302325582,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports that authorities have issued an evacuation order for a named area because of an approaching wildfire.",
+    "auc": 0.96875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a work message uses slang or colloquial expressions.",
+    "auc": 0.7395833333333333,
+    "f1": 0.7164179104477612,
+    "hn_acc": 0.20833333333333334
+   },
+   {
+    "task": "Detect whether an incoming message asks for advice on preparing a meal or adapting a recipe to stated dietary needs or available ingredients.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message expresses affection or fondness toward a friend, family member, or partner.",
+    "auc": 0.9729166666666667,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks to document the procedure for reporting a software bug.",
+    "auc": 0.9854166666666666,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks IT to configure an email client, mailbox profile, or mail synchronization on a computer.",
+    "auc": 0.9875,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message apologizes for arriving late and making someone wait.",
+    "auc": 0.9541666666666667,
+    "f1": 0.8421052631578947,
+    "hn_acc": 0.55
+   },
+   {
+    "task": "Detect when a message recommends scheduling short breaks during a study session.",
+    "auc": 0.9874999999999999,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a traveler reports that an airport shuttle, train, or other ground connection was canceled and asks for an alternative.",
+    "auc": 0.99375,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when an airline informs a passenger that their flight has been cancelled.",
+    "auc": 1.0,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a candidate asks for an update after completing an interview.",
+    "auc": 0.9583333333333334,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when someone is asking how to reset a vehicle\u2019s dashboard warning light.",
+    "auc": 0.94375,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect whether a message presents several possible outcomes without choosing which one will occur.",
+    "auc": 0.8895833333333334,
+    "f1": 0.8095238095238095,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a computer's operating system is unsupported or nearing end of support.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message asks someone to provide urgent practical help during an immediate danger, such as calling emergency services or helping evacuate, excluding routine appointment or repair requests.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a train service has been cancelled.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when someone reports persistent nausea, vomiting, or diarrhea and asks how to manage it or whether to seek care.",
+    "auc": 0.99375,
+    "f1": 0.8421052631578947,
+    "hn_acc": 0.55
+   },
+   {
+    "task": "Detect when a student asks whether a course has prerequisites they must complete before enrolling.",
+    "auc": 0.925,
+    "f1": 0.8181818181818182,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a text warns that a proposed action could lead to a harmful consequence.",
+    "auc": 0.9791666666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.875
+   },
+   {
+    "task": "Detect when a message reports that a government has published the text of a newly signed treaty on environmental cooperation.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message asks whether a landlord may enter a rental unit and what notice is required.",
+    "auc": 0.9937499999999999,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message reports that a delivery vehicle broke down and the cargo must be transferred to another vehicle.",
+    "auc": 0.9708333333333333,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when text asks a platform to restore a user\u2019s account after an alleged violation of its terms.",
+    "auc": 0.8916666666666667,
+    "f1": 0.7555555555555555,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect whether an incoming message asks for the price or cost of a specified product, service, or transaction.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks someone to collect signatures from multiple people on a document or petition.",
+    "auc": 0.9791666666666666,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a feature request asks to export records or reports into a downloadable file format.",
+    "auc": 0.8854166666666666,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when someone asks for the calorie or nutritional information of a menu item.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether an incoming message asks the recipient for advice about handling an interpersonal conflict.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a scheduling poll has closed and identifies the selected slot.",
+    "auc": 0.89375,
+    "f1": 0.8085106382978723,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a reviewer says a pull request introduces duplicated logic that should use an existing implementation.",
+    "auc": 0.9520833333333333,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a project update reports that a dependency has been delivered and the dependent task has begun.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses sadness about retiring from a long-held role or vocation that gave the sender a sense of purpose.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9130434782608695,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a car will not start and attributes the problem to a dead or weak battery.",
+    "auc": 0.9645833333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect messages that directly threaten a named person with physical harm.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message asks someone to troubleshoot a specific problem.",
+    "auc": 0.9875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a project message asks participants to confirm attendance at a project status meeting.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer complains that a business sent the wrong product, model, color, or size.",
+    "auc": 0.9541666666666666,
+    "f1": 0.8444444444444444,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a reviewer praises a business for creating a welcoming atmosphere for visitors.",
+    "auc": 1.0,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect whether an incoming message asks which software or hardware tool is suitable for a stated technical need.",
+    "auc": 0.9333333333333333,
+    "f1": 0.8421052631578947,
+    "hn_acc": 0.55
+   },
+   {
+    "task": "Detect when someone asks how to safely prepare food for someone with a weakened immune system.",
+    "auc": 0.9583333333333334,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message thanks someone for welcoming the sender into a social group.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a company announces that it will raise capital through a special-purpose acquisition company transaction.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a company announces a major product launch or commercial rollout with an expected revenue contribution.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a prospect asks for an order form to sign in order to initiate a purchase.",
+    "auc": 0.9895833333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a manager requests written feedback from coworkers as input to an employee\u2019s review.",
+    "auc": 0.9562499999999999,
+    "f1": 0.9166666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when someone asks how to track workout intensity, heart rate, or recovery during exercise.",
+    "auc": 0.99375,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a prospect asks for a trial period with a specified start or end date.",
+    "auc": 1.0,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when someone asks a friend to join them in choosing a gift in person.",
+    "auc": 0.9916666666666666,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a post recommends an audiobook and discusses its narrator or listening experience.",
+    "auc": 0.9833333333333333,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when text asks how to appeal a platform\u2019s decision to remove a post or restrict an account.",
+    "auc": 0.9083333333333334,
+    "f1": 0.8679245283018868,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect whether a message reports that a vendor's payment details were altered through an unauthorized account or communication.",
+    "auc": 0.90625,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports that a company phone cannot make calls, access data, or connect to the corporate network.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message asks someone to share or send their regular account password to another person, excluding one-time codes and recovery answers.",
+    "auc": 0.9729166666666667,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a text presents a claim as a possibility using an explicit hedge such as \u201cmay,\u201d \u201cmight,\u201d or \u201cpossibly.\u201d",
+    "auc": 0.9666666666666667,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a company announces the sale of a business unit or subsidiary to another party.",
+    "auc": 0.9729166666666667,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect whether a message explicitly classifies a request as a backlog item that should be handled only after higher-priority work.",
+    "auc": 0.68125,
+    "f1": 0.72,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message reports that goods cannot be exported because the destination or end user is subject to a trade restriction.",
+    "auc": 0.9875,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer asks for a price adjustment because an item went on sale after they bought it.",
+    "auc": 0.9479166666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a news report says a spacecraft has experienced a technical failure that has disrupted its mission.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message expresses sadness because the sender\u2019s chronic illness prevents them from joining ordinary activities with friends.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message asks someone to volunteer for, coordinate, or provide supplies for a community service activity, excluding requests to prepare materials for a meeting.",
+    "auc": 0.9166666666666667,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect whether a message coordinates signing, delivery, or review of documents for a home purchase or sale.",
+    "auc": 0.9624999999999999,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses relief after arriving safely following a dangerous or difficult journey.",
+    "auc": 0.96875,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a traveler asks an airline to provide a written confirmation of a flight disruption for an employer or claim.",
+    "auc": 0.8729166666666667,
+    "f1": 0.7659574468085106,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect whether a message tells a team to pause a launch or release because a newly discovered defect could harm users.",
+    "auc": 0.9395833333333333,
+    "f1": 0.8363636363636363,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message says the sender envies someone who has found a fulfilling romantic relationship.",
+    "auc": 1.0,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a company reports that quarterly earnings per share fell below analyst consensus estimates.",
+    "auc": 0.9854166666666667,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a reply uses irony to criticize a supposedly time-saving process that causes delays.",
+    "auc": 0.9229166666666666,
+    "f1": 0.9130434782608695,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect whether a message asks to arrange or interpret a land survey for a home purchase, boundary question, or planned construction.",
+    "auc": 0.9604166666666667,
+    "f1": 0.8846153846153846,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when text asks whether a consumer can withdraw consent to the collection or use of personal information.",
+    "auc": 0.7645833333333334,
+    "f1": 0.8214285714285714,
+    "hn_acc": 0.55
+   },
+   {
+    "task": "Detect when a buyer complains that a preorder shipped later than the release or dispatch date announced by the seller.",
+    "auc": 0.9729166666666667,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect whether a message reports that a QR code in a message redirects users to a fraudulent or credential-stealing website.",
+    "auc": 0.9541666666666667,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when someone asks whether a healthcare provider accepts their insurance plan.",
+    "auc": 0.9416666666666667,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses pride in repairing, building, or making something with the person\u2019s own hands.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect whether a message commits the sender to host or organize a specified gathering.",
+    "auc": 0.9583333333333334,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a company announces that it has sold a business unit or subsidiary to another owner.",
+    "auc": 0.9958333333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a company announces that it has missed a principal repayment on debt when due.",
+    "auc": 0.9458333333333333,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message recommends prioritizing study tasks by deadline and importance.",
+    "auc": 0.9249999999999999,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect whether a message asks whether a landlord may increase the rent or disputes the amount or timing of a rent increase.",
+    "auc": 0.9604166666666667,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.8
+   }
+  ],
+  "_n_tasks": 200
+ },
+ "val": {
+  "canonical": {
+   "auc": 0.957664351851852,
+   "f1": 0.886836183454723,
+   "hn_acc": 0.8481666666666666,
+   "n": 300
+  },
+  "_per_task_canonical": [
+   {
+    "task": "Detect comments that coordinate mass downvoting or reporting of a person\u2019s posts to suppress their participation in a discussion.",
+    "auc": 0.9791666666666666,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect comments that repeatedly post a referral code across unrelated discussion threads to recruit customers.",
+    "auc": 0.9875,
+    "f1": 0.8292682926829268,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect headlines that imply a study found cause and effect when the linked study reports only an association.",
+    "auc": 0.85625,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect messages that advertise a supposedly independent investment newsletter while failing to disclose that the writer is paid by the companies it recommends.",
+    "auc": 0.9270833333333333,
+    "f1": 0.8627450980392157,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect messages that attribute a fabricated scientific finding to a study but provide no identifiable study or institution.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9090909090909091,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect messages that promote a fake job opportunity while asking applicants to pay an upfront fee.",
+    "auc": 1.0,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect messages that promote a giveaway by requiring recipients to forward the message to a specified number of contacts to qualify.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect messages that threaten physical violence against a person because of their political opinion.",
+    "auc": 0.98125,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect messages that urge readers to deny a named person service because of their protected identity.",
+    "auc": 0.9958333333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect posts that advertise a product by claiming it is endorsed by a named expert when the text provides no verifiable endorsement.",
+    "auc": 0.9666666666666668,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect posts that ask readers to repost a message to unlock a discount, giveaway entry, or other advertised benefit.",
+    "auc": 0.9937499999999999,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect posts that ask readers to share a political claim in exchange for entering a contest or receiving a prize.",
+    "auc": 0.9354166666666667,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect posts that claim a named person has been convicted of a crime when the cited record shows only an arrest or charge.",
+    "auc": 0.725,
+    "f1": 0.08,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect posts that claim a named person secretly owns a competing business as a reason to distrust that person, without providing evidence.",
+    "auc": 0.8458333333333333,
+    "f1": 0.5789473684210527,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect posts that claim a named research institution has proven a simple treatment effective while citing no study or institutional statement.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect posts that claim a product is approved by a government regulator without naming the regulator or providing an identifiable approval.",
+    "auc": 0.9562499999999999,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect posts that claim a widely available medicine cures a serious disease without citing evidence.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect posts that describe a limited pilot program as a nationwide policy already in effect.",
+    "auc": 0.9645833333333333,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect posts that instruct readers to copy and paste a prepared promotional comment into unrelated creators\u2019 discussions.",
+    "auc": 0.9770833333333334,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect posts that recruit users to flood a person\u2019s inbox with threatening messages.",
+    "auc": 0.9874999999999999,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect posts that use copied text from unrelated discussions to insert a promotional link into a conversation.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect unsolicited messages that promote an investment scheme and urge recipients to move the conversation to another messaging app.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a buyer asks to hold, postpone, or schedule delivery for a more convenient date.",
+    "auc": 0.9624999999999999,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a buyer asks whether a product is durable enough for frequent or heavy use.",
+    "auc": 0.89375,
+    "f1": 0.8846153846153846,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a buyer asks whether an order can be upgraded to faster shipping after checkout to make it arrive sooner.",
+    "auc": 0.8958333333333334,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a buyer praises the seller for shipping an order promptly after purchase.",
+    "auc": 0.9770833333333333,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a buyer reports that a delivery appointment was missed and asks for a new appointment time.",
+    "auc": 0.9395833333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a buyer reports that a parcel arrived earlier than the promised date and asks whether someone can receive it.",
+    "auc": 0.8479166666666667,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a buyer reports that a product arrived sooner than expected and praises the fast delivery.",
+    "auc": 0.9708333333333333,
+    "f1": 0.8846153846153846,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a buyer reports that a shipping method advertised as trackable provided no usable tracking updates throughout transit.",
+    "auc": 0.9083333333333333,
+    "f1": 0.8636363636363636,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a buyer reports that the delivery estimate was repeatedly pushed back after the order was placed.",
+    "auc": 0.9375,
+    "f1": 0.8,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a buyer reports that tracking information has not updated while the order is in transit.",
+    "auc": 0.9270833333333334,
+    "f1": 0.6285714285714286,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a buyer says a seller\u2019s processing delay, rather than the carrier\u2019s transit time, caused the order to arrive late.",
+    "auc": 0.88125,
+    "f1": 0.7619047619047619,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a candidate asks about the expected working hours or weekly hours for a role.",
+    "auc": 0.9145833333333333,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a candidate asks to withdraw their application before a hiring decision.",
+    "auc": 0.8999999999999999,
+    "f1": 0.7692307692307693,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a company announces a secondary sale of shares by an existing investor through a private transaction rather than a public offering.",
+    "auc": 0.9479166666666667,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a company announces a tender offer to buy shares directly from its shareholders.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a company announces its first quantified financial outlook for a future reporting period.",
+    "auc": 0.9645833333333333,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a company announces that a fundraising round has been abandoned or failed to close.",
+    "auc": 0.9875,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a company announces that a proposed acquisition has been terminated or abandoned.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a company announces that a regulator has required divestitures or other remedies as a condition of approving a transaction.",
+    "auc": 0.9666666666666666,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a company announces that an underwriter has exercised an option to purchase additional shares in a public offering.",
+    "auc": 0.9937499999999999,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a company announces that it has filed confidentially or publicly for an initial public offering.",
+    "auc": 0.99375,
+    "f1": 0.9333333333333333,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a company announces that it has laid off workers but does not disclose how many.",
+    "auc": 0.8687500000000001,
+    "f1": 0.42424242424242425,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a company announces that its chief executive or another senior executive has received a compensation package tied to performance targets.",
+    "auc": 0.9750000000000001,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a company receives a notice that it may be delisted from a stock exchange.",
+    "auc": 0.9916666666666666,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a computer cannot establish a wired network connection through its Ethernet port or adapter.",
+    "auc": 0.9583333333333333,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a credit-rating agency downgrades a company\u2019s debt rating or places it on negative watch.",
+    "auc": 0.9895833333333334,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a credit-rating agency upgrades a company\u2019s debt rating or outlook.",
+    "auc": 0.9854166666666666,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer asks for an extension of the return window because they were unable to send the item back in time.",
+    "auc": 0.9937499999999999,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer asks how to submit proof of purchase or a receipt to start a return or refund request.",
+    "auc": 0.9770833333333333,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer asks the seller to file a carrier claim for a package that was damaged or lost during delivery.",
+    "auc": 0.9375,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a customer asks the seller to place a hold on an upcoming delivery while they are away.",
+    "auc": 0.8666666666666667,
+    "f1": 0.8148148148148148,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a customer asks the seller to replace an item that arrived damaged.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer asks to change the length of the renewal term from the term in their current agreement.",
+    "auc": 0.9583333333333334,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer asks to remove an automatic-renewal clause from the renewal agreement.",
+    "auc": 0.8687499999999999,
+    "f1": 0.7906976744186046,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer asks to update the contact phone number associated with a delivery.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer asks whether an order can be placed on hold rather than cancelled.",
+    "auc": 0.8916666666666666,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer asks whether the vendor can hold a renewal offer open until a specified date.",
+    "auc": 0.95625,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer complains that a business treated them unfairly because of their identity or background.",
+    "auc": 0.9604166666666667,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a customer complains that a product arrived with visible cosmetic damage, such as scratches, dents, or stains.",
+    "auc": 0.9041666666666667,
+    "f1": 0.8627450980392157,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a customer criticizes a business for having too few staff available during busy periods.",
+    "auc": 0.9249999999999999,
+    "f1": 0.782608695652174,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer criticizes a business for providing an inaccurate product description or photograph.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer disputes a charge because they do not recognize the merchant or transaction.",
+    "auc": 0.9500000000000001,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer disputes an automatic renewal or renewal charge.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer praises a business for fulfilling an order exactly as requested.",
+    "auc": 0.9875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer praises a business for making a knowledgeable human representative easy to reach.",
+    "auc": 0.9833333333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer praises a product for being comfortable to wear or use.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer praises a product for including useful features beyond what they expected.",
+    "auc": 0.9395833333333333,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a customer praises a support team for resolving a problem on the first contact.",
+    "auc": 0.9958333333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a customer reports that a delivered order was missing an item.",
+    "auc": 0.9333333333333333,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a customer reports that an order never arrived by its expected delivery date.",
+    "auc": 0.9479166666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a customer says a business retaliated against them for making a complaint.",
+    "auc": 0.9750000000000001,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a customer says a refund was issued to the wrong payment method.",
+    "auc": 0.9270833333333333,
+    "f1": 0.8163265306122449,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a customer says a return label is invalid, expired, or unreadable and asks for a usable one.",
+    "auc": 0.9937499999999999,
+    "f1": 0.8571428571428571,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a customer says the seller received their return but claims the package contained the wrong item.",
+    "auc": 0.9041666666666667,
+    "f1": 0.6486486486486487,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a customer says unresolved product defects are putting their renewal or continued use at risk.",
+    "auc": 0.9666666666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a departing employee asks what company property must be returned and how to return it.",
+    "auc": 0.9958333333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a deployment message asks teams to verify a release in a designated test or staging environment.",
+    "auc": 0.9645833333333333,
+    "f1": 0.8636363636363636,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a deployment message coordinates a canary release or gradual traffic shift to a new version.",
+    "auc": 0.9875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a deployment message reports that a release is accumulating an abnormal backlog in a message queue.",
+    "auc": 0.9625,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a documentation request asks for a migration guide explaining how users should move between major software versions.",
+    "auc": 0.98125,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a documentation request asks for a security guide covering recommended practices for deploying or operating the software.",
+    "auc": 0.9875,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a documentation request asks for the API's rate limits to be stated.",
+    "auc": 0.8916666666666667,
+    "f1": 0.8679245283018868,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a documentation request asks for troubleshooting steps for a named error or common failure symptom.",
+    "auc": 0.9624999999999999,
+    "f1": 0.9130434782608695,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a feature request asks the software to retain or permanently erase data according to a configurable retention policy.",
+    "auc": 0.8958333333333333,
+    "f1": 0.4375,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a feature request asks to clone an existing record or configuration as the starting point for a new one.",
+    "auc": 0.9833333333333333,
+    "f1": 0.9130434782608695,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a feature request asks to let users customize the layout or arrangement of interface elements.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a feature request asks to let users invite other people to collaborate on a shared item.",
+    "auc": 0.9666666666666667,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a feature request asks to support keyboard shortcuts for an operation.",
+    "auc": 0.9145833333333333,
+    "f1": 0.6111111111111112,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a feature request asks to undo or reverse an operation after it has completed.",
+    "auc": 0.9145833333333333,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a feature request specifies a target user or user role.",
+    "auc": 0.9708333333333333,
+    "f1": 0.8292682926829268,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a gamer asks how to change a character build, loadout, or skill allocation in a specific game.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a gamer reports being unable to launch or log into a game after an update.",
+    "auc": 0.9604166666666666,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a handoff message identifies unresolved issues that the outgoing team is transferring to the incoming team.",
+    "auc": 0.8541666666666666,
+    "f1": 0.6341463414634146,
+    "hn_acc": 0.8333333333333334
+   },
+   {
+    "task": "Detect when a hotel guest asks about parking availability or fees at the property.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a hotel guest asks to cancel an existing reservation and receive a refund under its stated terms.",
+    "auc": 0.9041666666666667,
+    "f1": 0.8461538461538461,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a hotel guest reports that the heating, air conditioning, plumbing, or another room fixture is not working.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a manager announces a change to the company\u2019s remote-work or in-office attendance requirements.",
+    "auc": 0.9708333333333333,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a manager asks a departing employee to complete an exit interview.",
+    "auc": 0.9833333333333333,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a manager asks an employee to acknowledge receipt of an updated workplace policy.",
+    "auc": 0.9083333333333333,
+    "f1": 0.8627450980392157,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a manager recommends an employee for promotion or advancement to a higher-level position.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a manager sets measurable goals for an employee\u2019s performance review period.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message accuses a company of misleading its customers.",
+    "auc": 0.8875,
+    "f1": 0.717948717948718,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message acknowledges another person\u2019s perspective during a disagreement.",
+    "auc": 0.9500000000000001,
+    "f1": 0.8260869565217391,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message acknowledges that someone\u2019s reaction makes sense given the circumstances, without judging the reaction.",
+    "auc": 0.8625,
+    "f1": 0.7755102040816326,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message angrily objects to being blamed for a problem caused by someone else.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message announces a food product recall or warns people not to consume a recalled product.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message announces formal closure of a project after its work is finished.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message announces that a deployment was rolled back to a previous version.",
+    "auc": 0.9520833333333333,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message announces that a family member has started a new job.",
+    "auc": 1.0,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message announces that a meeting has been moved, shortened, or cancelled.",
+    "auc": 0.9145833333333333,
+    "f1": 0.8260869565217391,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message announces the date, time, or venue of a live entertainment event.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message apologizes for excluding someone from a gathering or group activity.",
+    "auc": 0.9645833333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message argues that a causal effect is obscured because the outcome is measured too soon or too late after an intervention.",
+    "auc": 0.875,
+    "f1": 0.8235294117647058,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message argues that a film, show, book, or game is overrated.",
+    "auc": 0.59375,
+    "f1": 0.1875,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message argues that a trend is an artifact of a change in how data were measured or recorded.",
+    "auc": 0.8999999999999999,
+    "f1": 0.7727272727272727,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message arranges a call or meeting by proposing a time, confirming a slot, or requesting a schedule change.",
+    "auc": 0.9770833333333333,
+    "f1": 0.717948717948718,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks IT to adjust display resolution, scaling, orientation, or multi-monitor arrangement.",
+    "auc": 0.9270833333333333,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks IT to install or configure a device driver for a particular hardware peripheral.",
+    "auc": 0.9854166666666667,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks a broker or carrier to submit a customs entry or clearance filing on the sender\u2019s behalf.",
+    "auc": 0.9750000000000001,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks a carrier or forwarder to provide an itemized breakdown of freight, fuel, or accessorial charges.",
+    "auc": 0.9583333333333334,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks a freight forwarder to consolidate multiple shipments into one load to reduce transport costs.",
+    "auc": 0.825,
+    "f1": 0.7659574468085106,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks a gift recipient to choose between specific gift options.",
+    "auc": 0.9958333333333333,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message asks a party to destroy or certify the destruction of confidential information at the end of an engagement.",
+    "auc": 0.93125,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks a party to provide proof of insurance required by a contract.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks a supplier for a recovery plan after a production delay threatens a committed shipment date.",
+    "auc": 0.93125,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks a supplier to revise an order quantity or requested delivery date before fulfillment begins.",
+    "auc": 0.9666666666666668,
+    "f1": 0.8695652173913043,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks for IT equipment or a room to be prepared for an upcoming meeting or event.",
+    "auc": 0.98125,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks for IT equipment to be moved to a different office, desk, or room.",
+    "auc": 0.9833333333333334,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks for administrator privileges or temporary elevated access on a work computer.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks for help connecting a work computer to a wired phone or network device through a shared Ethernet port.",
+    "auc": 0.9458333333333333,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks for help recovering files that were accidentally deleted or lost.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message asks for the date or time of a company\u2019s next earnings call.",
+    "auc": 0.8979166666666666,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks for the meaning of a specific symbol, clue, or recurring motif in a story.",
+    "auc": 0.9809027777777777,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.9583333333333334
+   },
+   {
+    "task": "Detect when a message asks how it can make a difficult situation easier for someone else.",
+    "auc": 0.9500000000000001,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks how to apologize after the sender\u2019s careless words hurt someone and the sender feels remorseful and sad.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks how to change a player name, profile picture, or other public account detail in a game.",
+    "auc": 0.9229166666666666,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks how to cite a book, film, game, or other entertainment work in a bibliography.",
+    "auc": 0.9354166666666667,
+    "f1": 0.8846153846153846,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks how to contest a parking ticket or penalty notice.",
+    "auc": 0.9791666666666667,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks how to coordinate a carpool or find people to share a commute.",
+    "auc": 1.0,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks how to correct a vehicle registration record after changing address or legal name.",
+    "auc": 0.8833333333333334,
+    "f1": 0.8070175438596491,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "Detect when a message asks how to dispute a parking citation issued because a permit or payment was not visible to the enforcement officer.",
+    "auc": 0.9208333333333334,
+    "f1": 0.8301886792452831,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks how to improve a specific aspect of creative writing, such as dialogue or pacing.",
+    "auc": 0.9645833333333333,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message asks how to request an accessible ballot or other disability-related voting accommodation.",
+    "auc": 0.9437500000000001,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks how to submit a fantasy sports lineup or make a roster change.",
+    "auc": 0.9166666666666667,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks how to submit a film, book, or game to an awards program or competition.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks how to transfer game progress, save data, or purchases between devices or platforms.",
+    "auc": 0.9333333333333333,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks how to use a public parking garage\u2019s EV charging service or pay for charging and parking together.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks relatives to contribute money toward a family member\u2019s medical or emergency expenses.",
+    "auc": 0.9416666666666667,
+    "f1": 0.8444444444444444,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks someone to RSVP to a specific invitation by accepting or declining attendance.",
+    "auc": 0.9229166666666666,
+    "f1": 0.8076923076923077,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks someone to answer a specific question or provide a factual detail.",
+    "auc": 0.9965277777777777,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.9583333333333334
+   },
+   {
+    "task": "Detect when a message asks someone to approve or authorize a proposed action.",
+    "auc": 0.94375,
+    "f1": 0.8695652173913043,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks someone to assemble or disassemble furniture, equipment, or another physical item.",
+    "auc": 0.91875,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks someone to bring or deliver an item to a place or person.",
+    "auc": 0.9270833333333334,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message asks someone to call a specified person or business.",
+    "auc": 0.94375,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks someone to contact a person or organization to obtain information.",
+    "auc": 0.9729166666666667,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message asks someone to explain the reasoning behind a decision or recommendation.",
+    "auc": 0.9166666666666666,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks someone to follow a specified procedure or set of instructions.",
+    "auc": 1.0,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message asks someone to forward a specified message or email to another person.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks someone to grant an exception to a stated rule or policy.",
+    "auc": 0.9083333333333333,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks someone to label, tag, or mark specified items or containers.",
+    "auc": 0.9624999999999999,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks someone to proofread text for spelling, grammar, or typographical errors.",
+    "auc": 0.9875,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks someone to provide an update on the progress of an assigned task.",
+    "auc": 0.95,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks someone to publish or post specified content on a website or social media account.",
+    "auc": 0.9875,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks someone to recommend a candidate, provider, product, or service.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks someone to report a safety hazard, security concern, or emergency to the appropriate party.",
+    "auc": 0.9854166666666666,
+    "f1": 0.8095238095238095,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks someone to return an item they borrowed from another person.",
+    "auc": 0.9416666666666667,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks someone to scan or digitize specified paper documents.",
+    "auc": 0.9875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks someone to submit an expense claim or reimbursement request.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks someone to transfer a specified amount of money between accounts or to a recipient.",
+    "auc": 0.93125,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks someone to translate a spoken conversation for participants.",
+    "auc": 0.875,
+    "f1": 0.8163265306122449,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks someone to walk or exercise a specified pet.",
+    "auc": 0.9520833333333334,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks to arrange a call at a particular time so a participant can join from a moving vehicle.",
+    "auc": 0.9750000000000001,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks to arrange a meeting during a specific conference, workshop, or business trip.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks to arrange special handling for fragile, hazardous, oversized, or otherwise regulated freight.",
+    "auc": 0.8729166666666667,
+    "f1": 0.7906976744186046,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message asks to avoid scheduling a meeting during a participant\u2019s lunch break.",
+    "auc": 0.9208333333333334,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks to borrow or replace a laptop, phone, peripheral, or other IT equipment.",
+    "auc": 0.9791666666666666,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks to change a shipment's planned carrier or transportation mode, such as switching from rail to truck.",
+    "auc": 0.9395833333333333,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks to change who organizes or hosts a scheduled meeting.",
+    "auc": 0.9104166666666667,
+    "f1": 0.8518518518518519,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message asks to create or grant access to a shared email mailbox.",
+    "auc": 1.0,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks to end a meeting early because all agenda items have been covered.",
+    "auc": 0.9375,
+    "f1": 0.8979591836734694,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message asks to promote an already deployed build from one environment to another.",
+    "auc": 0.9874999999999999,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks to schedule an open office-hours session during which attendees can drop in at any time.",
+    "auc": 0.9208333333333333,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks what kind of emotional support another person wants.",
+    "auc": 0.9874999999999999,
+    "f1": 0.8846153846153846,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message asks where to stream or legally purchase a named film or television series.",
+    "auc": 0.96875,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks whether a book is suitable for a particular age group or reading level.",
+    "auc": 0.9812500000000001,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message asks whether a product requires a special permit or regulatory approval before it can be imported.",
+    "auc": 0.8958333333333334,
+    "f1": 0.8461538461538461,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks whether a user can withdraw a license previously granted to a platform for submitted content.",
+    "auc": 0.8125,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks whether an NDA is mutual or protects only one party\u2019s confidential information.",
+    "auc": 0.9770833333333333,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message asks whether existing plans are still happening.",
+    "auc": 0.9854166666666666,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message asks who is responsible for monitoring a deployment.",
+    "auc": 0.9145833333333333,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message claims that a conclusion does not follow logically from the evidence provided.",
+    "auc": 0.9750000000000001,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message claims that an apparent effect is caused by a specific mechanism that the text says was measured or observed.",
+    "auc": 0.9947916666666666,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message comforts someone who feels discouraged by being overlooked for recognition or advancement.",
+    "auc": 0.9604166666666667,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message conveys awe at a scientific discovery or observation that changed the writer\u2019s understanding of the world.",
+    "auc": 0.9854166666666666,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message conveys gratitude for a peaceful or restorative place where the writer can spend time.",
+    "auc": 0.9958333333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message conveys gratitude for the people who contributed to an event or group effort.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message conveys relief that a feared conversation ended calmly and constructively.",
+    "auc": 0.9562499999999999,
+    "f1": 0.7906976744186046,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message delegates calendar coordination to an assistant or colleague.",
+    "auc": 0.9708333333333333,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message describes a cooking technique, such as saut\u00e9ing, roasting, or braising.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message discusses a coach's appointment, dismissal, or tactical decisions for a sports team.",
+    "auc": 0.9375000000000001,
+    "f1": 0.5454545454545454,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message encourages someone to ask for help before they become overwhelmed.",
+    "auc": 0.9104166666666667,
+    "f1": 0.7441860465116279,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message encourages someone to give themselves credit for handling a difficult conversation.",
+    "auc": 0.9729166666666668,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message explains the process for requesting overtime approval.",
+    "auc": 0.9791666666666666,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses admiration for someone\u2019s courage in speaking up or taking a risk.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9333333333333333,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message expresses anger at a supervisor for changing the sender\u2019s work schedule without notice.",
+    "auc": 0.9937499999999999,
+    "f1": 0.8135593220338984,
+    "hn_acc": 0.45
+   },
+   {
+    "task": "Detect when a message expresses anxiety about a child\u2019s safety during school, travel, or an unfamiliar activity.",
+    "auc": 0.9333333333333333,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message expresses anxiety about a loved one who is traveling and has not checked in as expected.",
+    "auc": 0.9812500000000001,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message expresses anxiety about an important package or document arriving before a firm deadline.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses anxiety about an upcoming event or decision.",
+    "auc": 0.96875,
+    "f1": 0.9166666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses anxiety about flying or being on an airplane.",
+    "auc": 0.9645833333333333,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses appreciation for a person\u2019s presence at a meaningful event.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses appreciation for a person\u2019s reliability or dependability.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses appreciation for someone\u2019s honesty, vulnerability, or openness.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses disgust at finding parasites, such as ticks or lice, on a person or animal.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message expresses embarrassment about being unable to afford a bill or purchase in front of other people.",
+    "auc": 0.9604166666666667,
+    "f1": 0.84,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message expresses embarrassment after sending a private message to the wrong person or group.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message expresses empathy for someone facing financial hardship.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message expresses envy of a coworker who has a more supportive or understanding supervisor.",
+    "auc": 0.95,
+    "f1": 0.7692307692307693,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message expresses envy of someone who has a stable, secure job while the sender faces employment uncertainty.",
+    "auc": 0.9166666666666667,
+    "f1": 0.8695652173913043,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses envy of someone who received a promotion or professional recognition the sender wanted.",
+    "auc": 0.9354166666666667,
+    "f1": 0.8,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message expresses gratitude for someone\u2019s patience while the sender learned through trial and error.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses grief over a stillbirth or the death of a newborn.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message expresses grief over the death of a former teacher, mentor, or coach who had a major influence on them.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message expresses grief over the destruction of a family home or place with deep personal meaning.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses joy about a surprise visit from someone the writer cares about.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message expresses joy about a team winning a game or competition.",
+    "auc": 0.9854166666666667,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses pride in creating or launching a small business.",
+    "auc": 0.9895833333333333,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message expresses relief that a pet returned home after being briefly missing.",
+    "auc": 0.9937499999999999,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message expresses relief that a traffic jam, transit disruption, or travel delay has cleared.",
+    "auc": 0.9854166666666666,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses sadness about a beloved routine or tradition coming to an end.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message expresses willingness to discuss a past conflict calmly and listen to the other person\u2019s perspective.",
+    "auc": 0.95625,
+    "f1": 0.8095238095238095,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message gives a sample size alongside a statistical result to indicate how many observations support it.",
+    "auc": 0.95625,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message gives instructions for cleaning and sanitizing food-preparation surfaces.",
+    "auc": 0.9750000000000001,
+    "f1": 0.9333333333333333,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message gives specific positive feedback about an employee\u2019s expertise or knowledge.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message invites someone to share more about a problem while showing concern for their wellbeing.",
+    "auc": 0.9895833333333334,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message offers emotional support to someone who is anxious about an upcoming performance, interview, or presentation.",
+    "auc": 0.9854166666666667,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "Detect when a message offers encouragement to someone starting a new job or role.",
+    "auc": 0.9541666666666666,
+    "f1": 0.8275862068965517,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "Detect when a message offers someone a fresh start after a past mistake.",
+    "auc": 0.9854166666666666,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message praises a company for admitting responsibility for a mistake without making excuses.",
+    "auc": 0.9791666666666666,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message praises someone for asking a thoughtful question or helping clarify a confusing issue.",
+    "auc": 0.9854166666666666,
+    "f1": 0.9333333333333333,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message proposes a specific alternative date and time after announcing that the original meeting is cancelled.",
+    "auc": 0.9666666666666666,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message proposes a specific date or time for a meeting.",
+    "auc": 0.9145833333333333,
+    "f1": 0.84,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message proposes or evaluates a fan theory about an entertainment work.",
+    "auc": 0.9020833333333333,
+    "f1": 0.5454545454545454,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message proposes several alternative meeting slots for recipients to choose from.",
+    "auc": 0.9416666666666667,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message recognizes that another person\u2019s advice was useful and explains how it helped.",
+    "auc": 0.95625,
+    "f1": 0.8292682926829268,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message recognizes the emotional toll of someone\u2019s ongoing caregiving for a loved one.",
+    "auc": 0.9854166666666666,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message recommends a specific book based on a reader's stated preferences.",
+    "auc": 1.0,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message recommends forming a study group to explain course concepts and compare understanding.",
+    "auc": 0.9875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message recommends using self-testing rather than rereading as a study technique.",
+    "auc": 0.91875,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reminds someone of a past challenge they successfully overcame to encourage them now.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports a change in a rate or percentage over time.",
+    "auc": 0.925,
+    "f1": 0.8148148148148148,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "Detect when a message reports a fallen tree, downed power line, or other obstruction blocking a roadway.",
+    "auc": 0.9625,
+    "f1": 0.9019607843137255,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports a flat tire or asks for roadside help changing one.",
+    "auc": 0.9854166666666666,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports a rate per unit of exposure, such as incidents per mile or cases per person-year.",
+    "auc": 0.9895833333333334,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports a suspected malware infection or other security issue on a device.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports a traveler\u2019s package or goods being held by customs.",
+    "auc": 0.80625,
+    "f1": 0.6,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports a vehicle\u2019s suspension making clunking noises or causing an unusually rough ride.",
+    "auc": 1.0,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports faded, streaked, smudged, or otherwise poor print output and attributes it to a printer or its consumables.",
+    "auc": 0.9645833333333333,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that a computer cannot connect to a corporate network because its Ethernet wall jack or switch port is inactive.",
+    "auc": 0.975,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a computer display is flickering, showing lines or artifacts, or has a damaged screen.",
+    "auc": 0.9333333333333333,
+    "f1": 0.8095238095238095,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a computer's fan is not spinning or is running continuously at an unusually high speed.",
+    "auc": 0.99375,
+    "f1": 0.8837209302325582,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports that a computer's operating system update failed, is stuck, or left the device unusable.",
+    "auc": 1.0,
+    "f1": 1.0,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports that a computer's storage is nearly full and asks for help freeing or expanding space.",
+    "auc": 0.9583333333333334,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message reports that a computer\u2019s built-in microphone is not detected or does not record sound.",
+    "auc": 0.9770833333333333,
+    "f1": 0.9387755102040817,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that a flight has been delayed and gives an expected departure or arrival time.",
+    "auc": 0.9625,
+    "f1": 0.8275862068965517,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "Detect when a message reports that a game menu, loading screen, or user interface is unusable because of a software defect.",
+    "auc": 0.9979166666666667,
+    "f1": 0.9056603773584906,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message reports that a laptop battery drains unusually quickly, will not hold a charge, or is visibly swollen.",
+    "auc": 0.9729166666666668,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a laptop\u2019s webcam privacy shutter or physical camera switch prevents video capture.",
+    "auc": 0.8895833333333334,
+    "f1": 0.875,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a legislator has introduced a bill to repeal a named environmental law.",
+    "auc": 0.9916666666666666,
+    "f1": 0.9361702127659575,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a monitor displays no picture, flickers, or has visible lines or discoloration.",
+    "auc": 0.8979166666666667,
+    "f1": 0.65,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a monitor shows no image or has a display problem.",
+    "auc": 0.94375,
+    "f1": 0.8444444444444444,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that a pothole or damaged road surface has caused vehicle damage.",
+    "auc": 1.0,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that a printer is jammed or has a paper-feed problem.",
+    "auc": 0.9895833333333333,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a product recall or safety notice has caused inventory to be blocked from sale or shipment.",
+    "auc": 0.9875,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a project document has been updated and identifies what changed.",
+    "auc": 0.9916666666666667,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a public EV charger rejected payment or failed to authorize a charging session.",
+    "auc": 0.9666666666666667,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports that a pull request is blocked by failing automated checks.",
+    "auc": 0.9625000000000001,
+    "f1": 0.9583333333333334,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a shipment is delayed because a border agency has imposed a quarantine or agricultural inspection hold.",
+    "auc": 0.9833333333333334,
+    "f1": 0.9333333333333333,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports that a shipment is delayed because a required export license or export authorization is pending.",
+    "auc": 0.9770833333333333,
+    "f1": 0.9787234042553191,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports that a shipment is delayed because the bill of lading, sea waybill, or release instruction has not been issued.",
+    "auc": 0.96875,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a shipment was blocked by an export-control or sanctions compliance review.",
+    "auc": 0.9145833333333333,
+    "f1": 0.9166666666666666,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that a shipment was booked but the carrier has no capacity to accept it on the requested date.",
+    "auc": 0.8125,
+    "f1": 0.7547169811320755,
+    "hn_acc": 0.55
+   },
+   {
+    "task": "Detect when a message reports that a traffic signal is broken or stuck on one signal.",
+    "auc": 0.9625,
+    "f1": 0.9130434782608695,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a user cannot complete multifactor authentication because a code, prompt, token, or registered factor is unavailable or failing.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9795918367346939,
+    "hn_acc": 0.95
+   },
+   {
+    "task": "Detect when a message reports that a vehicle\u2019s engine is misfiring, sputtering, or losing power.",
+    "auc": 1.0,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that a warehouse has insufficient storage space to accept an incoming shipment.",
+    "auc": 0.91875,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that a warehouse system is unavailable and staff cannot process, receive, or dispatch orders.",
+    "auc": 0.9750000000000001,
+    "f1": 0.8727272727272727,
+    "hn_acc": 0.65
+   },
+   {
+    "task": "Detect when a message reports that a work website is blocked by the organization\u2019s web-filtering policy.",
+    "auc": 0.9770833333333333,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports that an access-control list or security policy is preventing an approved user from reaching a system.",
+    "auc": 0.925,
+    "f1": 0.88,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "Detect when a message reports that an email client cannot send or receive messages.",
+    "auc": 0.9874999999999999,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that an inbound shipment arrived without an advance shipping notice or required receiving reference.",
+    "auc": 0.9520833333333333,
+    "f1": 0.8444444444444444,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that an insurer has stopped offering property coverage in a named area because of climate-related risks.",
+    "auc": 0.9666666666666667,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that an office desk phone cannot make or receive calls or has no dial tone.",
+    "auc": 0.9958333333333333,
+    "f1": 0.9411764705882353,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that an order cannot be fulfilled because a requested item is on backorder.",
+    "auc": 0.9979166666666667,
+    "f1": 0.96,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "Detect when a message reports that an order is delayed because packing materials, such as cartons or dunnage, are out of stock.",
+    "auc": 0.9916666666666667,
+    "f1": 0.9565217391304348,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "Detect when a message reports that checked luggage arrived damaged.",
+    "auc": 0.9916666666666667,
+    "f1": 0.92,
+    "hn_acc": 0.85
+   },
+   {
+    "task": "Detect when a message reports that checked luggage has been lost by an airline.",
+    "auc": 0.9041666666666667,
+    "f1": 0.8627450980392157,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "Detect when a message reports that inventory is unavailable for sale or shipment because it is quarantined pending internal quality inspection.",
+    "auc": 0.9708333333333333,
+    "f1": 0.8936170212765957,
+    "hn_acc": 0.9
+   }
+  ],
+  "_n_tasks": 300
+ }
+}

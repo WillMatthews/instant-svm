@@ -15,16 +15,22 @@ from transformers import AutoModel, AutoTokenizer
 
 @dataclass
 class GeneratedSVM:
-    """Standalone lightweight linear SVM classifier: score(x) = w @ x + b."""
+    """Standalone classifier: score(x) = w @ x + b, or for k hyperplanes (w: (k, d), b: (k,))
+    a soft OR, score(x) = logsumexp_k(w_k @ x + b_k)."""
 
-    w: np.ndarray  # shape: (d,)
-    b: float
+    w: np.ndarray  # shape: (d,) or (k, d)
+    b: float | np.ndarray
     description: str
     embed_model: str = ""
 
     def score(self, x: np.ndarray) -> np.ndarray:
         """Return signed margin scores for embedding(s) x of shape (..., d)."""
-        return np.asarray(x, dtype=np.float32) @ self.w + self.b
+        x = np.asarray(x, dtype=np.float32)
+        if self.w.ndim == 1:
+            return x @ self.w + self.b
+        s = x @ self.w.T + np.asarray(self.b, dtype=np.float32)
+        m = s.max(axis=-1, keepdims=True)
+        return (m + np.log(np.exp(s - m).sum(axis=-1, keepdims=True)))[..., 0]
 
     def predict(self, x: np.ndarray, threshold: float = 0.0) -> np.ndarray:
         """Return +1 / -1 predictions."""
@@ -37,7 +43,7 @@ class GeneratedSVM:
         payload = {
             "description": self.description,
             "embed_model": self.embed_model,
-            "b": float(self.b),
+            "b": np.asarray(self.b, dtype=np.float32).tolist(),
             "w": self.w.astype(np.float32).tolist(),
         }
         path.write_text(json.dumps(payload, indent=2))
@@ -47,7 +53,7 @@ class GeneratedSVM:
         payload = json.loads(Path(path).read_text())
         return cls(
             w=np.array(payload["w"], dtype=np.float32),
-            b=float(payload["b"]),
+            b=payload["b"] if isinstance(payload["b"], list) else float(payload["b"]),
             description=payload["description"],
             embed_model=payload.get("embed_model", ""),
         )
@@ -84,11 +90,13 @@ class InstantSVMHypernet(nn.Module):
         init_w_scale: float = 6.0,
         prior_name: str | None = None,
         grad_checkpointing: bool = False,
+        n_planes: int = 1,
     ) -> None:
         super().__init__()
         self.backbone_name = backbone_name
         self.target_dim = target_dim
         self.pooling = pooling
+        self.n_planes = n_planes
 
         self.tokenizer = AutoTokenizer.from_pretrained(backbone_name)
         try:
@@ -122,12 +130,20 @@ class InstantSVMHypernet(nn.Module):
             nn.Linear(hidden_size, mlp_dim),
             nn.GELU(),
             nn.Dropout(dropout),
-            nn.Linear(mlp_dim, target_dim + 1),
+            nn.Linear(mlp_dim, n_planes * (target_dim + 1)),
         )
         # Zero-init final layer so when use_residual_w=True, step 0 starts cleanly
         # at the exact pretrained semantic direction with zero random noise.
         nn.init.zeros_(self.head[-1].weight)
         nn.init.zeros_(self.head[-1].bias)
+        if n_planes > 1:
+            # Extra hyperplanes start slightly perturbed (to break the symmetry of the soft OR) and
+            # switched off (low bias), so step 0 behaves like the single-plane model.
+            with torch.no_grad():
+                wv = self.head[-1].weight.view(n_planes, target_dim + 1, -1)
+                bv = self.head[-1].bias.view(n_planes, target_dim + 1)
+                wv[1:, :target_dim].normal_(0.0, 1e-3)
+                bv[1:, target_dim] = -4.0
 
         self.use_residual_w = use_residual_w and (hidden_size == target_dim or self.prior_encoder is not None)
         if self.use_residual_w:
@@ -205,8 +221,10 @@ class InstantSVMHypernet(nn.Module):
             h = _mean_pool(out.last_hidden_state, attention_mask)
 
         raw = self.head(self.head_norm(h))
-        delta_w = raw[:, : self.target_dim]
-        delta_b = raw[:, self.target_dim]
+        if self.n_planes > 1:
+            raw = raw.view(raw.shape[0], self.n_planes, self.target_dim + 1)
+        delta_w = raw[..., : self.target_dim]
+        delta_b = raw[..., self.target_dim]
 
         if self.use_residual_w:
             h_res = h
@@ -218,6 +236,8 @@ class InstantSVMHypernet(nn.Module):
                     po = self.prior_encoder(input_ids=prior_input_ids, attention_mask=prior_attention_mask)
                     h_res = _mean_pool(po.last_hidden_state, prior_attention_mask).to(h.dtype)
             h_unit = F.normalize(h_res, p=2, dim=-1)
+            if self.n_planes > 1:
+                h_unit = h_unit.unsqueeze(1)
             w = delta_w + self.residual_scale * h_unit
             b = delta_b + self.residual_bias
         else:
@@ -226,7 +246,7 @@ class InstantSVMHypernet(nn.Module):
 
         if self.use_cone_centering:
             # Analytically cancel the embedding cone offset w @ bg_mean so b stays calibrated on unseen prompts.
-            b = b - torch.matmul(w, self.bg_mean.to(w.dtype))
+            b = b - torch.matmul(w, self.bg_mean.to(w.dtype))  # works per plane for (B, k, d)
 
         self._last_delta_w = delta_w
         return w, b
@@ -246,7 +266,7 @@ class InstantSVMHypernet(nn.Module):
         w_np = w.detach().cpu().float().numpy()
         b_np = b.detach().cpu().float().numpy()
         return [
-            GeneratedSVM(w=w_np[i], b=float(b_np[i]), description=desc, embed_model=embed_model)
+            GeneratedSVM(w=w_np[i], b=float(b_np[i]) if b_np.ndim == 1 else b_np[i], description=desc, embed_model=embed_model)
             for i, desc in enumerate(descriptions)
         ]
 
@@ -285,8 +305,11 @@ def compute_hypernet_loss(
         oracle_w: optional (B, D) oracle LinearSVC normal vectors for cosine distillation
         distill_weight: weight on auxiliary cosine alignment with oracle_w
     """
-    # logits: (B, N)
-    logits = torch.einsum("bd,bnd->bn", w, x) + b.unsqueeze(1)
+    # logits: (B, N). With k hyperplanes (w: (B, k, D)) the classifier is a soft OR over planes.
+    if w.dim() == 3:
+        logits = torch.logsumexp(torch.einsum("bkd,bnd->bkn", w, x) + b.unsqueeze(-1), dim=1)
+    else:
+        logits = torch.einsum("bd,bnd->bn", w, x) + b.unsqueeze(1)
 
     # Class-balanced per-task sample weights so pos and neg contribute equally
     pos_count = y.sum(dim=1, keepdim=True).clamp(min=1.0)
@@ -317,7 +340,7 @@ def compute_hypernet_loss(
 
     distill_val = 0.0
     if oracle_w is not None and distill_weight > 0.0:
-        cos_sim = F.cosine_similarity(w, oracle_w, dim=-1)
+        cos_sim = F.cosine_similarity(w if w.dim() == 2 else w[:, 0], oracle_w, dim=-1)
         distill_loss = (1.0 - cos_sim).mean()
         total = total + distill_weight * distill_loss
         distill_val = float(distill_loss.detach().item())

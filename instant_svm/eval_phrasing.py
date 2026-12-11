@@ -70,6 +70,7 @@ def load_hypernet(ckpt_path: Path, device: str) -> tuple[InstantSVMHypernet, dic
         pooling=cfg.get("pooling", "mean"),
         use_residual_w=cfg.get("use_residual_w", False),
         prior_name=cfg.get("prior_model"),
+        n_planes=cfg.get("n_planes", 1),
     )
     net.use_cone_centering = cfg.get("use_cone_centering", False)
     net.load_state_dict(ckpt["state_dict"], strict=False)

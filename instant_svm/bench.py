@@ -162,19 +162,17 @@ class HypernetScorer:
             self._cache.update(zip(new, E))
         return np.stack([self._cache[t] for t in texts])
 
-    def generate(self, descs: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    def generate(self, descs: list[str]) -> list:
         dp = self.cfg.get("desc_prefix", "")
-        W, B = [], []
+        out = []
         with self.torch.no_grad():
             for i in range(0, len(descs), 64):
-                svms = self.net.generate_svms([dp + d for d in descs[i:i + 64]], device=self.device)
-                W += [s.w for s in svms]
-                B += [s.b for s in svms]
-        return np.stack(W), np.array(B)
+                out += self.net.generate_svms([dp + d for d in descs[i:i + 64]], device=self.device)
+        return out
 
     def score(self, items):
-        W, B = self.generate([d for d, _ in items])
-        return [self._embed(texts) @ W[i] + B[i] for i, (_, texts) in enumerate(items)]
+        svms = self.generate([d for d, _ in items])
+        return [svm.score(self._embed(texts)) for svm, (_, texts) in zip(svms, items)]
 
 
 def make_scorer(kind: str, checkpoint: Path, device: str):

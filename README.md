@@ -102,6 +102,29 @@ A description shouldn't have to follow a template. [`instant_svm/eval_phrasing.p
 
 <sub>Single seed per model. The held-out phrasing styles overlap the training augmentation menu, so the hand-written row is the fairer test, though it covers only 5 tasks. Raw results: `results/phrasing_robustness*.json`, `results/exp11_*.json`, `results/exp12_*.json`.</sub>
 
+### A harder test: OOD-40, and other architectures
+
+The 200 held-out tasks come from the same generator as the training data, so they reward imitating `gpt-6-luna`. [**OOD-40**](evals/ood_v2/README.md) is independent: 40 hand-written tasks in 4 groups of 10 (workplace, non-message genres, tone and stance, compositional logic). Each has 10 phrasings and about 45 labelled texts, and none overlap the training data. It is also published as the dataset's `ood_eval` config. [`instant_svm/bench.py`](instant_svm/bench.py) runs every model on the same suites.
+
+| Mean AUC | OOD-40 canonical | OOD-40 rephrased | workplace | genres | tone | logic | held-out (synthetic) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| supervised `LinearSVC` (5-fold, ~45 labels) | 0.920 | — | 0.942 | 0.903 | 0.862 | 0.974 | — |
+| v1 | 0.828 | 0.783 | 0.922 | 0.772 | 0.864 | 0.756 | 0.892 |
+| v2-templated | 0.849 | 0.811 | 0.944 | 0.762 | 0.921 | 0.770 | 0.965 |
+| **v2** | **0.857** | 0.831 | 0.941 | 0.754 | 0.926 | **0.807** | 0.965 |
+| v2 + mixture of 4 hyperplanes (soft OR) | 0.854 | 0.828 | 0.944 | 0.744 | 0.922 | 0.805 | 0.968 |
+| v2 with `e5-large` prompt encoder (+ frozen `e5-base` prior) | 0.853 | 0.836 | 0.944 | 0.743 | 0.925 | 0.800 | 0.965 |
+| flow matching over $(w, b)$, conditioned on v2 | 0.767 | 0.763 | 0.893 | 0.698 | 0.880 | 0.598 | 0.950 |
+| regression onto $(w^\star, b^\star)$, conditioned on v2 | 0.772 | 0.742 | 0.889 | 0.672 | 0.878 | 0.650 | 0.951 |
+| cross-encoder `e5-base` (not a compiled classifier) | 0.850 | **0.844** | **0.955** | **0.827** | **0.963** | 0.654 | **0.993** |
+
+- **The bottleneck is generalising beyond the generator, not capacity.** A cross-encoder reads the description and the text together and is near-perfect on held-out synthetic tasks (0.993), yet matches v2 on OOD-40. Neither a 3× larger prompt encoder nor 4 hyperplanes moves OOD-40 beyond noise.
+- **The cross-encoder ignores negation.** It is best on genres and tone but scores negated tasks backwards: AUC 0.17 on "NOT about sports" and 0.24 on "NOT about the weather". v2 gets 0.63 and 0.61 there, which is better but still weak. Negation is the clearest remaining failure for every model. The cross-encoder also needs a forward pass per (description, text) pair, so it gives up the point of this project: one compile, then a dot product per text.
+- **Generating weights is worse than generating classifiers.** Flow matching and regression onto supervised $(w^\star, b^\star)$ both lose about 0.09 AUC against the hypernet they are conditioned on, echoing the Write a Classifier result below. The spread of flow samples does flag weak tasks a little (Spearman −0.27 with per-task AUC on OOD-40; −0.29 on held-out). The regression control's spread does not (−0.02), so this is a modest, real uncertainty signal.
+- The supervised ceiling is below the hypernets on tone because it sees only about 45 labels per task.
+
+<sub>Single seed per row, 2,000 steps for each hypernet. The `LinearSVC` row is the per-task 5-fold result in `evals/ood_v2/oracle.json`. Raw results: `results/bench_*.json`; the k=4 run is `results/exp13_k4.json`. Code: [`cross_encoder.py`](instant_svm/cross_encoder.py), [`weight_flow.py`](instant_svm/weight_flow.py); `train.py --n-planes 4` and `--backbone-model intfloat/e5-large-v2 --prior-model intfloat/e5-base-v2`.</sub>
+
 **Against prior work.** "Predict a classifier from its description" is an old idea: [Write a Classifier](https://openaccess.thecvf.com/content_iccv_2013/papers/Elhoseiny_Write_a_Classifier_2013_ICCV_paper.pdf) (Elhoseiny et al., 2013) and [Ba et al. (2015)](https://arxiv.org/abs/1506.00511) did it for images. Below, both are re-implemented on the same data, embedder and evaluation, followed by our additions one at a time. *This comparison uses the v1 data (2,000 `gpt-4o-mini` tasks) and its validation split. It hasn't been rerun on v2.*
 
 | Method | Val F1 | Val AUC | OOD AUC | OOD F1 @ t=0 | OOD HN acc |
@@ -251,8 +274,12 @@ instant_svm/data_gen.py          synthetic tasks + hard negatives, GPU quality g
 instant_svm/augment_descriptions.py  rewrite task descriptions into varied styles
 instant_svm/eval_phrasing.py     phrasing-robustness eval (canonical vs rephrased)
 instant_svm/showcase.py          regenerate EXAMPLES.md from a checkpoint
+instant_svm/bench.py             shared benchmark: OOD-5, OOD-40, held-out, val
+instant_svm/cross_encoder.py     cross-encoder baseline (description + text together)
+instant_svm/weight_flow.py       flow matching / regression over SVM weights
+instant_svm/gpu.py               per-process GPU memory cap (INSTANT_SVM_GPU_FRACTION)
 instant_svm/datasets_builder.py  public + synthetic loaders, embedding cache
-evals/                           hand-written OOD phrasings, held-out phrasing set
+evals/                           hand-written OOD phrasings, held-out phrasing set, OOD-40
 benchmark_separability.py        embedder separability ceiling
 docs/                            paper, figures (python docs/figures.py)
 ```

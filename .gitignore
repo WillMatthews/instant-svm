@@ -19,3 +19,4 @@ data/*.jsonl.gz
 .idea/
 data/hf_dataset/
 data/hf_model/
+logs/

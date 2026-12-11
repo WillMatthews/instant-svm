@@ -248,7 +248,8 @@ def evaluate_task_subset(
         hn_preds = preds[len(pos_idx) : len(pos_idx) + len(hneg_idx)]
         hn_accs.append(float(np.mean(hn_preds == 0)))
 
-        w_hat = svm.w / (np.linalg.norm(svm.w) + 1e-12)
+        w_main = svm.w if svm.w.ndim == 1 else svm.w[0]
+        w_hat = w_main / (np.linalg.norm(w_main) + 1e-12)
         w_opt = task.oracle_w / (np.linalg.norm(task.oracle_w) + 1e-12)
         cos_aligns.append(float(w_hat @ w_opt))
 
@@ -394,7 +395,7 @@ def evaluate_ood_tasks(
             f"{auc:.3f}",
             f"{f1:.3f}",
             f"{hn_acc:.2f}",
-            f"{svm.b:+.2f}",
+            f"{float(np.max(np.atleast_1d(svm.b))):+.2f}",
         ])
 
     summary = {
@@ -414,6 +415,7 @@ def main() -> None:
                         help="Frozen encoder in the target space supplying the residual direction (e.g. --embed-model) "
                              "when --backbone-model differs from it")
     parser.add_argument("--grad-checkpointing", action="store_true", help="Trade compute for activation memory")
+    parser.add_argument("--n-planes", type=int, default=1, help="k hyperplanes combined by a soft OR (logsumexp)")
     parser.add_argument("--synthetic-jsonl", type=Path, default=None, help="Optional synthetic tasks JSONL from data_gen.py")
     parser.add_argument("--no-public", action="store_true", help="Train exclusively on --synthetic-jsonl without public datasets")
     parser.add_argument("--synthetic-weight", type=float, default=0.85, help="Sampling share for synthetic tasks when mixed with public")
@@ -530,6 +532,7 @@ def main() -> None:
         use_residual_w=(backbone_name == args.embed_model or bool(args.prior_model)) and not args.no_residual,
         prior_name=args.prior_model,
         grad_checkpointing=args.grad_checkpointing,
+        n_planes=args.n_planes,
     ).to(device)
     if args.cone_center:
         bg_mean = bundle.embeddings[sampler.easy_pool].mean(axis=0).astype(np.float32)
@@ -647,6 +650,7 @@ def main() -> None:
                             "desc_prefix": backbone_desc_prefix,
                             "use_residual_w": hypernet.use_residual_w,
                             "prior_model": args.prior_model,
+                            "n_planes": args.n_planes,
                             "use_cone_centering": hypernet.use_cone_centering,
                         },
                         "step": step,
@@ -657,7 +661,7 @@ def main() -> None:
                 )
 
     # Final detailed report using best checkpoint
-    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     hypernet.load_state_dict(ckpt["state_dict"])
     final_val = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device)
     final_pub = (
