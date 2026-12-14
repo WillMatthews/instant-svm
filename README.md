@@ -4,11 +4,11 @@
 
 <p align="center"><img src="docs/pipeline.svg" alt="Compile once, score forever" width="100%"></p>
 
-| zero-shot OOD AUC | of supervised oracle | compile an SVM | score 10k texts | train from scratch |
-|:---:|:---:|:---:|:---:|:---:|
-| **0.965** | **99%** | **7.6 ms** | **4 ms** | **22 min** |
+| OOD-40 AUC | OOD-40 F1 | OOD-5 AUC | OOD-5 F1 |
+|:---:|:---:|:---:|:---:|
+| **0.892** | **0.806** | **0.974** | **0.913** |
 
-<sub>OOD = 5 hand-built tasks with adversarial hard negatives, never seen in training. Threshold fixed at 0, no per-task calibration. Compile and scoring latency were measured on an RTX 3090. Training time is for v2 (2,000 steps) on an RTX 2060 SUPER, plus about 11 min to embed and cache the data on the first run.</sub>
+<sub>V5 with canonical descriptions and a fixed zero threshold. These regression suites informed model selection. See the [full evaluation](docs/v5.md) for rephrased prompts, human-written text and calibration.</sub>
 
 ```python
 svm  = hypernet.generate_svm("Detect when a piece of text is happy")
@@ -17,11 +17,27 @@ svm  = hypernet.generate_svm("Detect when a piece of text is happy")
 pred = np.sign(svm.w @ embed(texts).T + svm.b)      # 769 floats, no LLM
 ```
 
-📄 **[Paper (PDF)](docs/paper/instant_svm.pdf)** · 🤗 **[Weights on Hugging Face](https://huggingface.co/willalexm/instant-svm)** · 🗂️ **[Dataset on Hugging Face](https://huggingface.co/datasets/willalexm/instant-svm-tasks)** · 🧪 **[12 live zero-shot detectors](EXAMPLES.md)**
+📚 **[Literature review](docs/literature-review.md)** · 📄 **[Paper (PDF)](docs/paper/instant_svm.pdf)** · 🤗 **[Weights on Hugging Face](https://huggingface.co/willalexm/instant-svm)** · 🗂️ **[Dataset on Hugging Face](https://huggingface.co/datasets/willalexm/instant-svm-tasks)** · 🧪 **[12 live zero-shot detectors](EXAMPLES.md)**
 
-> **v2 (current weights).** Retrained on 8,900 synthetic tasks generated with `gpt-6-luna` (4.5× the data), each with 15 descriptions in varied styles. OOD AUC rises from 0.942 to 0.965. Accuracy on *rephrased* task descriptions improves even more; see [Phrasing robustness](#phrasing-robustness). The paper and the prior-work comparison describe **v1**, which is still available on the Hub as `revision="v1"`.
+> **V5 weights** use the three-way classifier `v5_mix6400`. It improved OOD-40 F1 from 0.745 to 0.806 over v2. On reworded OOD-5 prompts, hard-negative accuracy fell from 88.2% to 81.7%. The [model card](https://huggingface.co/willalexm/instant-svm) includes loading instructions. Earlier weights remain available with `revision="v2"` and `revision="v1"`. The original paper and prior-work comparison describe v1.
 
----
+## New training data and experiments
+
+The [v5 experiments](docs/v5.md) compare 12 runs across training mixtures, update counts and ranking objectives. A three-way 6,400-step run raised canonical OOD-40 F1 from 0.745 to 0.806 while preserving OOD-5 hard-negative accuracy. Reworded OOD-5 prompts still exposed a regression. See the [ranking and calibration tables](docs/v5-tables.md).
+
+The [v4 scaling study](docs/v4.md) adds [25,439 independent detectors](https://huggingface.co/datasets/willalexm/instant-svm-tasks/viewer/independent_v4/train) with 1.15 million labelled passages. It tests v3 and v4 mixtures, training set size and length bias.
+
+The [v3 study](docs/v3-experiments.md) found stronger ranking on held-out genres and human-written questions, alongside lower rejection of hard negatives on the original five tasks. See the [comparison tables](docs/v3-tables.md) for all 17 students and the cross-encoder.
+
+The [**shared rule families dataset**](docs/families.md) adds 33,672 binary rules over 98,244 distinct texts in the [`families_v3` dataset configuration](https://huggingface.co/datasets/willalexm/instant-svm-tasks/viewer/families_v3/train). Each family tests eight related decisions on the same texts. Split by family to avoid leaking answers.
+
+The [**genre expansion**](docs/genres.md) adds 143,014 distinct texts and 49,976 rules in [`genres_v3`](https://huggingface.co/datasets/willalexm/instant-svm-tasks/viewer/genres_v3/train). The default `combined_v3` loads both releases with 83,648 rules across 320 genre labels and 10,456 families. Hold out entire genres to test transfer to unfamiliar writing styles.
+
+- [Full v3 experiments](docs/v3-experiments.md) cover held-out genres, distillation, calibration and CPU latency. The [new OOD benchmarks](https://huggingface.co/datasets/willalexm/instant-svm-tasks/commit/bd692fb1743fd3f8c56fdbde21e70bfa08f3ec83) add 164 test tasks over 1,312 distinct texts.
+- [E5 pilot and CPU benchmarks](docs/e5-pilot.md) compare fine-tuning, shared examples, consistency and cross-encoder supervision.
+- [Composition](docs/composition-pilot.md) covers repaired instruction augmentation and complement or paraphrase pairs.
+- [Distillation](docs/distillation.md) describes the offline teacher cache and optional pair filtering.
+- [Calibration](docs/calibration.md) fits an intercept separately from ranking and evaluates exact negation.
 
 ## Method
 
@@ -60,7 +76,7 @@ This is exact and costs nothing at runtime, because $\mu$ folds into $b$. The he
 
 Here $\alpha_i$ balances the classes within each task, the squared hinge enforces the margin, $\lambda$ is the SVM norm penalty, $\lambda_\Delta$ is a trust region around the semantic prior, and $w^\star_p$ is an oracle `LinearSVC` used for light cosine distillation.
 
-**Data** ([`willalexm/instant-svm-tasks`](https://huggingface.co/datasets/willalexm/instant-svm-tasks)). v2 uses 9,982 synthetic binary tasks across 36 domains and pragmatic axes, generated with `gpt-6-luna`, with 440k examples. Each task includes LLM-written *adversarial hard negatives*: near-misses that share surface form but not intent. A 5-fold `LinearSVC` quality gate keeps 9,100 (mean CV F1 0.897). The generator's hard negatives are harder than the earlier ones, so the gate removes more. 200 of these tasks are reserved for the phrasing eval, and training uses the other 8,900.
+**V2 data** ([`willalexm/instant-svm-tasks`](https://huggingface.co/datasets/willalexm/instant-svm-tasks)). v2 uses 9,982 synthetic binary tasks across 36 domains and pragmatic axes, generated with `gpt-6-luna`, with 440k examples. Each task includes LLM-written *adversarial hard negatives*: near-misses that share surface form but not intent. A 5-fold `LinearSVC` quality gate keeps 9,100 (mean CV F1 0.897). The generator's hard negatives are harder than the earlier ones, so the gate removes more. 200 of these tasks are reserved for the phrasing eval, and training uses the other 8,900.
 
 The descriptions originally came back templated: about 80% began "Detect when", "Check if", "Is this" or "Text that". Each one was rewritten into 14 styles sampled from a menu of 20, such as bare labels, tags, typos, requests to a colleague, persona framing, `positive: … / negative: …` specs and `X but not Y` rules. That gives 15 descriptions per task, with `descriptions[0]` kept canonical. The data has no sentence overlap with the OOD suite.
 
@@ -211,7 +227,7 @@ More examples: [EXAMPLES.md](EXAMPLES.md) shows 12 detectors with v2, including 
 
 ## Usage
 
-Pretrained weights: see the [model card](https://huggingface.co/willalexm/instant-svm) for loading v2 (or `revision="v1"`) from the Hub in Python. The CLI tools below take a local checkpoint from `instant_svm.train`.
+Pretrained weights: see the [model card](https://huggingface.co/willalexm/instant-svm) for loading v5 or earlier versions from the Hub in Python. The CLI tools below take a local checkpoint from `instant_svm.train`.
 
 ```bash
 uv sync
@@ -261,7 +277,7 @@ uv run python -m instant_svm.train --embed-model intfloat/e5-base-v2 \
   --cone-center --hidden-mult 0 --dropout 0.20 --delta-reg 0.02 --l2-weight 2e-3 \
   --distill-weight 0.08 --n-pos 14 --n-hneg 5 --n-eneg 9 --lr 3e-4 --backbone-lr 2e-5 \
   --trainable-layers -1 --steps 2000 --batch-size 32 --eval-every 250 --device cuda \
-  --run-name instant_svm_v2
+  --augmentation legacy --run-name instant_svm_v2
 ```
 
 v1 (`exp10`) used the same command on the 2k `gpt-4o-mini` data with `--steps 800 --eval-every 200` (about 52 s on an RTX 3090).

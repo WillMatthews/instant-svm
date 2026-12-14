@@ -1,0 +1,67 @@
+{
+  "jsonl": "data/families_pilot.jsonl",
+  "sha256": "d56e1aad20338d69a1217bae4484edc1dae031791512b36df6a4c4812966f611",
+  "seed": 42,
+  "models": {
+    "checkpoints/tiny_baseline.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.6721643518518519,
+        "f1": 0.5232448827141878,
+        "paraphrase_agreement": 0.7697482638888888,
+        "paraphrase_f1": 0.5078976993751632,
+        "changed_both_correct": 0.21013621794871795,
+        "unchanged_both_correct": 0.45853365384615385,
+        "complement_both_correct": 0.328125,
+        "complement_flip_rate": 0.4752604166666667
+      },
+      "ood40": {
+        "auc": 0.6855310307017544,
+        "f1": 0.5574042976595288,
+        "hn_acc": 0.5360714285714285,
+        "n": 40
+      }
+    },
+    "checkpoints/tiny_legacy.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.6739366319444444,
+        "f1": 0.531036181017881,
+        "paraphrase_agreement": 0.7752821180555556,
+        "paraphrase_f1": 0.503855509563812,
+        "changed_both_correct": 0.20686431623931625,
+        "unchanged_both_correct": 0.4402377136752137,
+        "complement_both_correct": 0.36458333333333337,
+        "complement_flip_rate": 0.5533854166666666
+      },
+      "ood40": {
+        "auc": 0.6733247807017544,
+        "f1": 0.5994711322987294,
+        "hn_acc": 0.425595238095238,
+        "n": 40
+      }
+    },
+    "checkpoints/tiny_repaired.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.6590711805555556,
+        "f1": 0.5389884288512727,
+        "paraphrase_agreement": 0.7800564236111112,
+        "paraphrase_f1": 0.5060533206271298,
+        "changed_both_correct": 0.2095352564102564,
+        "unchanged_both_correct": 0.4678819444444445,
+        "complement_both_correct": 0.31510416666666663,
+        "complement_flip_rate": 0.44010416666666663
+      },
+      "ood40": {
+        "auc": 0.6760139985380118,
+        "f1": 0.6263092714144256,
+        "hn_acc": 0.39738095238095233,
+        "n": 40
+      }
+    }
+  }
+}

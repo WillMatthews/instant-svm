@@ -1,0 +1,128 @@
+{
+  "run_name": "tiny_baseline",
+  "best_step": 300,
+  "config": {
+    "training": {
+      "embed_model": "checkpoints/tiny",
+      "backbone_model": null,
+      "prior_model": null,
+      "grad_checkpointing": false,
+      "n_planes": 1,
+      "synthetic_jsonl": "data/families_pilot.jsonl",
+      "no_public": true,
+      "synthetic_weight": 0.85,
+      "no_source_balance": false,
+      "trainable_layers": -1,
+      "max_per_class": 60,
+      "steps": 300,
+      "batch_size": 16,
+      "n_pos": 14,
+      "n_hneg": 8,
+      "n_eneg": 6,
+      "hidden_mult": 0,
+      "dropout": 0.25,
+      "lr": 0.001,
+      "backbone_lr": 0.0001,
+      "l2_weight": 0.001,
+      "delta_reg": 0.02,
+      "distill_weight": 0.05,
+      "cone_center": true,
+      "no_residual": false,
+      "loss_type": "hybrid",
+      "disjunction_prob": 0.2,
+      "negation_prob": 0.05,
+      "augmentation": "none",
+      "family_prob": 0,
+      "paraphrase_weight": 0,
+      "complement_weight": 0,
+      "teacher_cache": null,
+      "teacher_weight": 0.02,
+      "teacher_filter": false,
+      "eval_every": 100,
+      "device": "cpu",
+      "save_dir": "checkpoints",
+      "run_name": "tiny_baseline",
+      "metrics_out": "results/tiny_baseline.json",
+      "seed": 42
+    },
+    "embed_model": "checkpoints/tiny",
+    "backbone_model": "checkpoints/tiny",
+    "target_dim": 128,
+    "hidden_mult": 0,
+    "dropout": 0.25,
+    "pooling": "mean",
+    "text_prefix": "",
+    "desc_prefix": "",
+    "use_residual_w": true,
+    "prior_model": null,
+    "n_planes": 1,
+    "use_cone_centering": true
+  },
+  "val_baselines": {
+    "naive_cos_t0": {
+      "f1": 0.5904761904761904,
+      "auc": 0.5798068576388888,
+      "hn_acc": 0.0
+    },
+    "oracle_linear_svc": {
+      "f1": 0.6381681989750876,
+      "auc": 0.8084490740740741,
+      "hn_acc": 0.7452256944444444
+    }
+  },
+  "val_select": {
+    "f1": 0.5232448827141878,
+    "auc": 0.6721643518518519,
+    "hn_acc": 0.615234375,
+    "w_cos": 0.11511095365858637
+  },
+  "val_public": null,
+  "ood": {
+    "ood_f1": 0.740469598719799,
+    "ood_auc": 0.8201,
+    "ood_hn_acc": 0.56,
+    "ood_naive_auc": 0.8221
+  },
+  "ood_rows": [
+    [
+      "happy",
+      "0.722",
+      "0.763",
+      "0.742",
+      "0.40",
+      "-3.11"
+    ],
+    [
+      "meeting_logistics",
+      "0.847",
+      "0.885",
+      "0.828",
+      "0.64",
+      "-3.23"
+    ],
+    [
+      "action_request",
+      "0.798",
+      "0.813",
+      "0.675",
+      "0.76",
+      "-3.13"
+    ],
+    [
+      "bug_report",
+      "0.863",
+      "0.831",
+      "0.720",
+      "0.80",
+      "-3.25"
+    ],
+    [
+      "urgency",
+      "0.881",
+      "0.809",
+      "0.738",
+      "0.20",
+      "-3.26"
+    ]
+  ]
+}

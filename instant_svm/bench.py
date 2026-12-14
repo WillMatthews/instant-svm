@@ -4,7 +4,7 @@ Eval sets (none are trained on):
   ood5     the 5 curated tasks in tasks_data.py, with 10 hand-written phrasings each
   ood40    40 hand-written tasks in evals/ood_v2/*.json (pos / hard neg / easy neg), 10 phrasings each
   heldout  200 synthetic v2 tasks with 8 LLM phrasings (evals/phrasings_heldout.jsonl)
-  val      the 890 v2 validation tasks that training holds out (canonical description only)
+  val      the tasks that training holds out (canonical description only)
 
 A scorer is any object with  score(items) -> list[np.ndarray]  where items is a list of
 (description, texts) pairs; a score > 0 means "positive" (this fixes the F1 threshold).
@@ -27,7 +27,6 @@ import numpy as np
 from sklearn.metrics import f1_score, roc_auc_score
 
 ROOT = Path(__file__).resolve().parent.parent
-VAL_CACHE_META = ROOT / ".cache_multitask"
 
 
 # ----------------------------------------------------------------------------- eval sets
@@ -57,32 +56,40 @@ def load_ood40() -> list[dict]:
     return out
 
 
+def load_ood_v3() -> dict[str, list[dict]]:
+    """Load the three test-only v3 benchmarks without any training files."""
+    suites = {}
+    for name, file in (("challenge", "challenge"), ("commons", "real"), ("prompts", "informal")):
+        tasks = []
+        for line in (ROOT / f"evals/v3_{file}.jsonl").read_text().splitlines():
+            r = json.loads(line)
+            canonical, *variants = r["descriptions"]
+            phrasings = {f"variant_{i}": desc for i, desc in enumerate(variants, 1)}
+            task = _task(r["task_id"], canonical, phrasings, r["positives"], r["hard_negatives"],
+                         r["easy_negatives"])
+            task["family_id"] = r["family_id"]
+            tasks.append(task)
+        suites[name] = tasks
+    return suites
+
+
 def load_heldout() -> list[dict]:
     rows = [json.loads(l) for l in (ROOT / "evals/phrasings_heldout.jsonl").read_text().splitlines() if l.strip()]
     return [_task(r["idea"], r["canonical"], r["phrasings"], r["positives"], r["hard_negatives"]) for r in rows]
 
 
-def val_ideas(jsonl: Path) -> set[str]:
-    """Ideas of the validation tasks train.py holds out, read from its embedding-cache metadata."""
-    want = None
-    for meta in VAL_CACHE_META.glob("synth_*.json"):
-        m = json.loads(meta.read_text())
-        ideas = {t["phrase"] for t in m["val_tasks"]}
-        if len(ideas) == 890:
-            want = ideas
-            break
-    if want is None:
-        raise SystemExit("No cached v2 synthetic bundle found; run instant_svm.train once on the v2 data.")
-    return want
+def val_ideas(jsonl: Path, seed: int = 42) -> set[str]:
+    from instant_svm.datasets_builder import synthetic_splits
+
+    _, val = synthetic_splits(jsonl, seed)
+    return {r["idea"] for r in val}
 
 
-def load_val(jsonl: Path, limit: int | None = None) -> list[dict]:
-    ideas = val_ideas(jsonl)
-    out = []
-    for l in jsonl.read_text().splitlines():
-        r = json.loads(l)
-        if r["idea"] in ideas:
-            out.append(_task(r["idea"], r["descriptions"][0], {}, r["positives"], r["hard_negatives"]))
+def load_val(jsonl: Path, limit: int | None = None, seed: int = 42) -> list[dict]:
+    from instant_svm.datasets_builder import synthetic_splits
+
+    _, val = synthetic_splits(jsonl, seed)
+    out = [_task(r["idea"], r["descriptions"][0], {}, r["positives"], r["hard_negatives"]) for r in val]
     out.sort(key=lambda t: t["name"])
     return out[:limit] if limit else out
 
@@ -103,6 +110,7 @@ def evaluate(scorer, tasks: list[dict], styles: bool = True) -> dict:
         pred = (s > 0).astype(int)
         per_style[style].append({
             "task": t["name"],
+            **({"family_id": t["family_id"]} if "family_id" in t else {}),
             "auc": float(roc_auc_score(t["y"], s)),
             "f1": float(f1_score(t["y"], pred, zero_division=0)),
             "hn_acc": float(np.mean(pred[t["hn"]] == 0)) if t["hn"].any() else float("nan"),
@@ -116,10 +124,10 @@ def evaluate(scorer, tasks: list[dict], styles: bool = True) -> dict:
     return summ
 
 
-def run_all(scorer, jsonl: Path, val_limit: int | None = None) -> dict:
+def run_all(scorer, jsonl: Path, val_limit: int | None = None, seed: int = 42) -> dict:
     res = {}
     sets = [("ood5", load_ood5()), ("ood40", load_ood40()), ("heldout", load_heldout()),
-            ("val", load_val(jsonl, val_limit))]
+            ("val", load_val(jsonl, val_limit, seed))]
     for name, tasks in sets:
         if not tasks:
             continue
@@ -153,13 +161,16 @@ class HypernetScorer:
         self.embedder = SentenceTransformer(self.cfg["embed_model"], device=device)
         self._cache: dict[str, np.ndarray] = {}
 
-    def _embed(self, texts: list[str]) -> np.ndarray:
+    def _cache_embeddings(self, texts) -> None:
         new = [t for t in dict.fromkeys(texts) if t not in self._cache]
         if new:
             tp = self.cfg.get("text_prefix", "")
             E = self.embedder.encode([tp + t for t in new], normalize_embeddings=True, batch_size=256,
-                                     show_progress_bar=False).astype(np.float32)
+                                     show_progress_bar=len(new) >= 1024).astype(np.float32)
             self._cache.update(zip(new, E))
+
+    def _embed(self, texts: list[str]) -> np.ndarray:
+        self._cache_embeddings(texts)
         return np.stack([self._cache[t] for t in texts])
 
     def generate(self, descs: list[str]) -> list:
@@ -172,7 +183,18 @@ class HypernetScorer:
 
     def score(self, items):
         svms = self.generate([d for d, _ in items])
-        return [svm.score(self._embed(texts)) for svm, (_, texts) in zip(svms, items)]
+        # Batch new passages across tasks. All phrasings of a task share the
+        # same list in evaluate(), so retain just one stacked matrix at a time.
+        groups = {id(texts): texts for _, texts in items}
+        self._cache_embeddings(t for texts in groups.values() for t in texts)
+        previous = None
+        scores = []
+        for svm, (_, texts) in zip(svms, items, strict=True):
+            if texts is not previous:
+                matrix = np.stack([self._cache[t] for t in texts])
+                previous = texts
+            scores.append(svm.score(matrix))
+        return scores
 
 
 def make_scorer(kind: str, checkpoint: Path, device: str):
@@ -194,15 +216,23 @@ def main() -> None:
     ap.add_argument("--model", default="hypernet", choices=("hypernet", "cross", "weightgen"))
     ap.add_argument("--checkpoint", type=Path, required=True)
     ap.add_argument("--jsonl", type=Path, default=ROOT / "data/synthetic_gated_v2_final.jsonl")
+    ap.add_argument("--seed", type=int, default=42, help="Match the student split seed")
     ap.add_argument("--val-limit", type=int, default=None)
     ap.add_argument("--output", type=Path, default=None)
+    ap.add_argument("--ood-v3-only", action="store_true",
+                    help="Evaluate the new challenge, Commons and user prompts without loading training data")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
 
     from instant_svm.gpu import limit_gpu
 
     limit_gpu(args.device)
-    res = run_all(make_scorer(args.model, args.checkpoint, args.device), args.jsonl, args.val_limit)
+    scorer = make_scorer(args.model, args.checkpoint, args.device)
+    if args.ood_v3_only:
+        res = {name: {**evaluate(scorer, tasks), "_n_tasks": len(tasks)}
+               for name, tasks in load_ood_v3().items()}
+    else:
+        res = run_all(scorer, args.jsonl, args.val_limit, args.seed)
     print_summary(f"{args.model}: {args.checkpoint}", res)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

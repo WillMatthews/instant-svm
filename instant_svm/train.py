@@ -45,7 +45,8 @@ from instant_svm.datasets_builder import (
     load_or_build_synthetic_bundle,
     merge_bundles,
 )
-from instant_svm.model import InstantSVMHypernet, compute_hypernet_loss
+from instant_svm.model import InstantSVMHypernet, batch_logits, compute_hypernet_loss
+from instant_svm.composition import complement, consistency_loss, disjunction, shared_examples
 from tasks_data import TASKS as OOD_TASKS
 
 
@@ -66,8 +67,20 @@ class BalancedTaskSampler:
         self.bundle = bundle
         self.source_balance = source_balance
         self.by_source: dict[str, list[PreEmbeddedTask]] = {}
+        self.families: dict[str, list[PreEmbeddedTask]] = {}
         for t in bundle.train_tasks:
+            if t.family_id is not None:
+                self.families.setdefault(t.family_id, []).append(t)
             self.by_source.setdefault(t.source, []).append(t)
+
+        self.shared_families = [group for group in self.families.values() if len(group) >= 2]
+        self.complements = {}
+        for family in self.shared_families:
+            # Only trust an authored complement when all labels reverse on the same support.
+            by_labels = {(tuple(t.pos_indices), tuple(t.hard_neg_indices)): t for t in family}
+            for (pos, neg), t in by_labels.items():
+                if (neg, pos) in by_labels:
+                    self.complements[t.task_id] = by_labels[neg, pos]
 
         sources = sorted(self.by_source.keys())
         self.sources = sources
@@ -121,89 +134,138 @@ def sample_training_batch(
     negation_prob: float,
     rng: np.random.Generator,
     py_rng: random.Random,
+    *,
+    augmentation: str = "repaired",
+    family_prob: float = 0,
+    paraphrase_weight: float = 0,
+    complement_weight: float = 0,
+    pairs: list[tuple[int, int]] | None = None,
+    teacher_rows: list[tuple[PreEmbeddedTask | None, np.ndarray]] | None = None,
 ) -> tuple[list[str], torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Sample a batch of tasks (atomic, disjunctive, or negated) with hard + easy negatives."""
-    bundle = sampler.bundle
-    X = bundle.embeddings
+    """Sample fixed-size batches. Pairs share texts and occupy two ordinary batch slots."""
     pool = sampler.easy_pool
     n_ex = n_pos + n_hneg + n_eneg
-    dim = X.shape[1]
-
-    descriptions: list[str] = []
-    batch_x = np.zeros((batch_size, n_ex, dim), dtype=np.float32)
+    descriptions = []
+    indices = np.empty((batch_size, n_ex), dtype=np.int64)
     batch_y = np.zeros((batch_size, n_ex), dtype=np.float32)
-    oracle_ws = np.zeros((batch_size, dim), dtype=np.float32)
+    oracle_ws = np.empty((batch_size, sampler.bundle.embeddings.shape[1]), dtype=np.float32)
+    labels = (np.arange(n_ex) < n_pos).astype(np.float32)
+    if augmentation == "none":
+        disjunction_prob = negation_prob = 0.0
 
-    for b in range(batch_size):
+    def emit(desc, idxs, y, oracle, task=None):
+        row = len(descriptions)
+        descriptions.append(desc_prefix + desc)
+        indices[row], batch_y[row], oracle_ws[row] = idxs, y, oracle
+        if teacher_rows is not None:
+            teacher_rows.append((task, idxs))
+
+    def background(exclude, count):
+        idxs = _sample_indices(pool, count, rng)
+        if np.isin(idxs, exclude).any():
+            candidates = np.setdiff1d(pool, exclude, assume_unique=True)
+            if len(candidates):
+                return _sample_indices(candidates, count, rng)
+        return idxs
+
+    while len(descriptions) < batch_size:
+        room_for_pair = len(descriptions) + 1 < batch_size
+        if family_prob and room_for_pair and py_rng.random() < family_prob:
+            first, second = py_rng.sample(py_rng.choice(sampler.shared_families), 2)
+            idxs, y1, y2 = shared_examples(first, second, n_ex, rng)
+            emit(py_rng.choice(first.descriptions), idxs, y1, first.oracle_w, first)
+            emit(py_rng.choice(second.descriptions), idxs, y2, second.oracle_w, second)
+            continue
+
         roll = py_rng.random()
-        if roll < disjunction_prob and len(bundle.train_tasks) >= 3:
-            k_comb = 2 if py_rng.random() < 0.65 else 3
-            chosen = sampler.pick_tasks_same_or_mixed(k_comb, py_rng)
-            phrases = [t.phrase for t in chosen]
-            joined = f"{phrases[0]} or {phrases[1]}" if len(phrases) == 2 else f"{phrases[0]}, {phrases[1]}, or {phrases[2]}"
-            desc = py_rng.choice(DISJUNCTION_TEMPLATES).format(joined=joined)
+        if roll < disjunction_prob and len(sampler.bundle.train_tasks) >= 3:
+            k = 2 if py_rng.random() < 0.65 else 3
+            chosen = sampler.pick_tasks_same_or_mixed(k, py_rng)
+            if augmentation == "legacy":
+                phrases = [t.phrase for t in chosen]
+                joined = " or ".join(phrases) if len(phrases) == 2 else f"{phrases[0]}, {phrases[1]}, or {phrases[2]}"
+                desc = py_rng.choice(DISJUNCTION_TEMPLATES).format(joined=joined)
+            else:
+                # Exact unions on family data require labels for every constituent rule.
+                if chosen[0].family_id is not None:
+                    group = sampler.families[chosen[0].family_id]
+                    chosen = py_rng.sample(group, min(k, len(group)))
+                else:
+                    chosen = [t for t in chosen if t.family_id is None]
+                desc = disjunction([t.descriptions[0] for t in chosen], py_rng)
+            pos = np.unique(np.concatenate([t.pos_indices for t in chosen]))
+            if chosen[0].family_id is not None and augmentation != "legacy":
+                hard = chosen[0].hard_neg_indices
+                for t in chosen[1:]:
+                    hard = np.intersect1d(hard, t.hard_neg_indices)
+                if len(hard):
+                    idxs = np.concatenate([_sample_indices(pos, n_pos, rng), _sample_indices(hard, n_ex - n_pos, rng)])
+            else:
+                hard = np.concatenate([t.hard_neg_indices for t in chosen])
+                hard = hard[~np.isin(hard, pos)]
+                if len(hard) < n_hneg and augmentation == "legacy":
+                    hard = pool
+                if len(hard):
+                    idxs = np.concatenate([_sample_indices(pos, n_pos, rng), _sample_indices(hard, n_hneg, rng),
+                                           background(pos, n_eneg)])
+            if len(chosen) >= 2 and len(hard):
+                oracle = sum(t.oracle_w / (np.linalg.norm(t.oracle_w) + 1e-8) for t in chosen)
+                emit(desc, idxs, labels, oracle / (np.linalg.norm(oracle) + 1e-8))
+                continue
+            # A union covering the entire family has no negative examples. Train an atomic rule instead.
+            roll = 1.0
 
-            pos_union = np.unique(np.concatenate([t.pos_indices for t in chosen]))
-            pos_set = set(pos_union.tolist())
-            hneg_union = np.array(
-                [int(i) for t in chosen for i in t.hard_neg_indices if int(i) not in pos_set],
-                dtype=np.int64,
-            )
-            if len(hneg_union) < n_hneg:
-                hneg_union = pool
+        t = sampler.pick_task(py_rng)
+        if roll < disjunction_prob + negation_prob:
+            if augmentation == "legacy":
+                desc = py_rng.choice(NEGATION_TEMPLATES).format(phrase=t.phrase)
+                pos = np.concatenate([_sample_indices(t.hard_neg_indices, n_pos // 2, rng),
+                                      _sample_indices(pool, n_pos - n_pos // 2, rng)])
+            else:
+                desc = complement(t.descriptions[0], py_rng)
+                pos = _sample_indices(t.hard_neg_indices, n_pos, rng)
+            neg = _sample_indices(t.pos_indices, n_ex - n_pos, rng)
+            emit(desc, np.concatenate([pos, neg]), labels, -t.oracle_w)
+            continue
 
-            p_idx = _sample_indices(pos_union, n_pos, rng)
-            h_idx = _sample_indices(hneg_union, n_hneg, rng)
-            e_idx = _sample_indices(pool, n_eneg, rng)
-            if np.isin(e_idx, pos_union).any():
-                repl = np.setdiff1d(pool, pos_union, assume_unique=False)
-                if len(repl) > 0:
-                    e_idx = _sample_indices(repl, n_eneg, rng)
-
-            idxs = np.concatenate([p_idx, h_idx, e_idx])
-            batch_x[b] = X[idxs]
-            batch_y[b, :n_pos] = 1.0
-            descriptions.append(desc_prefix + desc)
-            w_sum = sum(t.oracle_w / (np.linalg.norm(t.oracle_w) + 1e-8) for t in chosen)
-            oracle_ws[b] = w_sum / (np.linalg.norm(w_sum) + 1e-8)
-
-        elif roll < disjunction_prob + negation_prob:
-            t = sampler.pick_task(py_rng)
-            desc = py_rng.choice(NEGATION_TEMPLATES).format(phrase=t.phrase)
-            pos_half1 = _sample_indices(t.hard_neg_indices, n_pos // 2, rng)
-            pos_half2 = _sample_indices(pool, n_pos - n_pos // 2, rng)
-            p_idx = np.concatenate([pos_half1, pos_half2])
-            neg_idx = _sample_indices(t.pos_indices, n_hneg + n_eneg, rng)
-
-            idxs = np.concatenate([p_idx, neg_idx])
-            batch_x[b] = X[idxs]
-            batch_y[b, :n_pos] = 1.0
-            descriptions.append(desc_prefix + desc)
-            oracle_ws[b] = -t.oracle_w
-
+        desc = py_rng.choice(t.descriptions)
+        pos = _sample_indices(t.pos_indices, n_pos, rng)
+        if t.family_id is not None:
+            # Unrelated background texts may be positive for a negated rule.
+            neg = _sample_indices(t.hard_neg_indices, n_ex - n_pos, rng)
         else:
-            t = sampler.pick_task(py_rng)
-            desc = py_rng.choice(t.descriptions)
-            p_idx = _sample_indices(t.pos_indices, n_pos, rng)
-            h_idx = _sample_indices(t.hard_neg_indices, n_hneg, rng)
-            e_idx = _sample_indices(pool, n_eneg, rng)
-            if np.isin(e_idx, t.pos_indices).any():
-                repl = np.setdiff1d(pool, t.pos_indices, assume_unique=False)
-                if len(repl) > 0:
-                    e_idx = _sample_indices(repl, n_eneg, rng)
+            neg = np.concatenate([_sample_indices(t.hard_neg_indices, n_hneg, rng), background(t.pos_indices, n_eneg)])
+        idxs = np.concatenate([pos, neg])
+        emit(desc, idxs, labels, t.oracle_w, t)
+        if pairs is not None and room_for_pair and (paraphrase_weight or complement_weight):
+            others = [d for d in t.descriptions if d != desc]
+            if complement_weight and (not paraphrase_weight or not others or py_rng.random() < 0.5):
+                pairs.append((len(descriptions) - 1, -1))
+                other = sampler.complements.get(t.task_id)
+                inverse = py_rng.choice(other.descriptions) if other else complement(desc, py_rng)
+                emit(inverse, idxs, 1 - labels, -t.oracle_w, other)
+            elif others:
+                pairs.append((len(descriptions) - 1, 1))
+                emit(py_rng.choice(others), idxs, labels, t.oracle_w, t)
 
-            idxs = np.concatenate([p_idx, h_idx, e_idx])
-            batch_x[b] = X[idxs]
-            batch_y[b, :n_pos] = 1.0
-            descriptions.append(desc_prefix + desc)
-            oracle_ws[b] = t.oracle_w
+    batch_x = sampler.bundle.embeddings[indices]
+    return descriptions, torch.from_numpy(batch_x), torch.from_numpy(batch_y), torch.from_numpy(oracle_ws)
 
-    return (
-        descriptions,
-        torch.from_numpy(batch_x),
-        torch.from_numpy(batch_y),
-        torch.from_numpy(oracle_ws),
-    )
+
+def _validation_examples(tasks, pool):
+    """Reuse fixed validation subsets across checkpoints. Family data is exhaustively labelled."""
+    rng = np.random.default_rng(123)
+    out = []
+    for task in tasks:
+        pos = task.pos_indices
+        hard = task.hard_neg_indices
+        easy = np.empty(0, dtype=np.int64)
+        if task.family_id is None:
+            hard = hard[:len(pos)]
+            candidates = np.setdiff1d(pool, pos, assume_unique=True)
+            easy = rng.choice(candidates, size=min(len(pos), len(candidates)), replace=False)
+        out.append((pos, hard, easy))
+    return out
 
 
 def evaluate_task_subset(
@@ -214,12 +276,14 @@ def evaluate_task_subset(
     embed_model: str,
     desc_prefix: str,
     device: torch.device,
+    examples=None,
 ) -> dict[str, float]:
     """Evaluate zero-shot generated SVMs on a list of strictly unseen tasks."""
     if not tasks:
         return {"f1": 0.0, "auc": 0.0, "hn_acc": 0.0, "w_cos": 0.0}
 
-    rng = np.random.default_rng(123)
+    if examples is None:
+        examples = _validation_examples(tasks, pool)
     descs = [desc_prefix + t.descriptions[0] for t in tasks]
     # Generate in chunks of 64 to keep VRAM bounded
     svms = []
@@ -227,13 +291,7 @@ def evaluate_task_subset(
         svms.extend(hypernet.generate_svms(descs[i : i + 64], embed_model=embed_model, device=device))
 
     f1s, aucs, hn_accs, cos_aligns = [], [], [], []
-    for task, svm in zip(tasks, svms):
-        pos_idx = task.pos_indices
-        hneg_idx = task.hard_neg_indices[: len(pos_idx)]
-        easy_cands = np.setdiff1d(pool, pos_idx, assume_unique=False)
-        n_easy = min(len(pos_idx), len(easy_cands))
-        eneg_idx = rng.choice(easy_cands, size=n_easy, replace=False) if n_easy > 0 else np.array([], dtype=np.int64)
-
+    for task, svm, (pos_idx, hneg_idx, eneg_idx) in zip(tasks, svms, examples):
         eval_idx = np.concatenate([pos_idx, hneg_idx, eneg_idx])
         y_true = np.concatenate([
             np.ones(len(pos_idx), dtype=int),
@@ -267,24 +325,20 @@ def evaluate_val_baselines(
     X: np.ndarray,
     pool: np.ndarray,
     desc_prefix: str,
+    examples=None,
 ) -> dict[str, dict[str, float]]:
     """Compute Naive Cosine (t=0 & oracle b*) and Oracle LinearSVC baselines on unseen tasks."""
     if not tasks:
         return {}
-    rng = np.random.default_rng(123)
+    if examples is None:
+        examples = _validation_examples(tasks, pool)
     descs = [desc_prefix + t.descriptions[0] for t in tasks]
     desc_vecs = embedder.encode(descs, normalize_embeddings=True, show_progress_bar=False)
 
     naive0_f1, naive0_hn, naive_auc = [], [], []
     oracle_f1, oracle_auc, oracle_hn = [], [], []
 
-    for task, dvec in zip(tasks, desc_vecs):
-        pos_idx = task.pos_indices
-        hneg_idx = task.hard_neg_indices[: len(pos_idx)]
-        easy_cands = np.setdiff1d(pool, pos_idx, assume_unique=False)
-        n_easy = min(len(pos_idx), len(easy_cands))
-        eneg_idx = rng.choice(easy_cands, size=n_easy, replace=False) if n_easy > 0 else np.array([], dtype=np.int64)
-
+    for task, dvec, (pos_idx, hneg_idx, eneg_idx) in zip(tasks, desc_vecs, examples):
         eval_idx = np.concatenate([pos_idx, hneg_idx, eneg_idx])
         y_true = np.concatenate([
             np.ones(len(pos_idx), dtype=int),
@@ -439,13 +493,41 @@ def main() -> None:
     parser.add_argument("--loss-type", choices=("bce", "hinge", "hybrid"), default="hybrid")
     parser.add_argument("--disjunction-prob", type=float, default=0.20)
     parser.add_argument("--negation-prob", type=float, default=0.05)
+    parser.add_argument("--augmentation", choices=("repaired", "legacy", "none"), default="repaired",
+                        help="Compose complete instructions, reproduce v2 templates or disable random OR/NOT")
+    parser.add_argument("--family-prob", type=float, default=0,
+                        help="Probability of drawing two sibling rules on shared texts when two slots remain")
+    parser.add_argument("--paraphrase-weight", type=float, default=0, help="Same-text paraphrase score consistency")
+    parser.add_argument("--complement-weight", type=float, default=0, help="Same-text negation score consistency")
+    parser.add_argument("--teacher-cache", type=Path, help="Cross-encoder scores from instant_svm.distill")
+    parser.add_argument("--teacher-weight", type=float, default=0.02, help="Teacher margin loss scale if cache provided")
+    parser.add_argument("--teacher-filter", action="store_true", help="Drop wrongly ordered teacher pairs")
     parser.add_argument("--eval-every", type=int, default=50)
     parser.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
     parser.add_argument("--save-dir", type=Path, default=Path("checkpoints"))
+    parser.add_argument("--init-checkpoint", type=Path,
+                        help="Start from matching hypernetwork weights, retaining the original centering vector")
     parser.add_argument("--run-name", default="instant_svm_best")
     parser.add_argument("--metrics-out", type=Path, default=None, help="Optional JSON path to save final metrics")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+
+    if not 0 <= args.family_prob <= 1 or min(args.disjunction_prob, args.negation_prob) < 0 or (
+        args.disjunction_prob + args.negation_prob > 1
+    ):
+        parser.error("Probabilities must lie in [0,1] and OR plus NOT probability must not exceed one")
+    if min(args.teacher_weight, args.paraphrase_weight, args.complement_weight) < 0:
+        parser.error("Loss weights must be nonnegative")
+    if (args.family_prob or args.paraphrase_weight or args.complement_weight) and args.batch_size < 2:
+        parser.error("Paired training needs --batch-size >= 2")
+    if args.family_prob == 1 and (args.paraphrase_weight or args.complement_weight):
+        parser.error("Use --family-prob < 1 to leave batch slots for consistency pairs")
+    if args.family_prob and args.n_pos + args.n_hneg + args.n_eneg < 4:
+        parser.error("Shared-text pairs need room for four label combinations")
+    if args.teacher_cache and not args.synthetic_jsonl:
+        parser.error("--teacher-cache requires --synthetic-jsonl")
+    if args.teacher_filter and not args.teacher_cache:
+        parser.error("--teacher-filter requires --teacher-cache")
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -488,6 +570,14 @@ def main() -> None:
         synthetic_weight=args.synthetic_weight,
         source_balance=(not args.no_source_balance),
     )
+    if args.family_prob and not sampler.shared_families:
+        parser.error("--family-prob requires at least two training tasks with the same family_id")
+    if not bundle.val_tasks:
+        parser.error("Training needs a validation set. Provide at least two task families or five independent tasks.")
+    teacher = None
+    if args.teacher_cache and args.teacher_weight:
+        from instant_svm.distill import CrossTeacher
+        teacher = CrossTeacher.from_jsonl(args.synthetic_jsonl, bundle, args.teacher_cache)
     print(
         f"Active dataset: {len(bundle.train_tasks)} train tasks, {len(bundle.val_tasks)} unseen val tasks, "
         f"embeddings={bundle.embeddings.shape}"
@@ -503,7 +593,9 @@ def main() -> None:
     # Pre-embed OOD benchmark tasks & compute baselines on unseen val tasks
     embedder = SentenceTransformer(args.embed_model, device=args.device)
     ood_cache = precompute_ood_tasks(embedder, text_prefix=text_prefix, desc_prefix=desc_prefix)
-    val_baselines = evaluate_val_baselines(embedder, select_tasks, bundle.embeddings, bundle.val_pool_indices, desc_prefix=desc_prefix)
+    val_examples = _validation_examples(select_tasks, bundle.val_pool_indices)
+    val_baselines = evaluate_val_baselines(embedder, select_tasks, bundle.embeddings, bundle.val_pool_indices,
+                                          desc_prefix=desc_prefix, examples=val_examples)
     del embedder
     if device.type == "cuda":
         torch.cuda.empty_cache()
@@ -534,7 +626,19 @@ def main() -> None:
         grad_checkpointing=args.grad_checkpointing,
         n_planes=args.n_planes,
     ).to(device)
-    if args.cone_center:
+    if args.init_checkpoint:
+        initial = torch.load(args.init_checkpoint, map_location="cpu", weights_only=True)
+        config = initial["config"]
+        required = dict(embed_model=args.embed_model, backbone_model=backbone_name,
+                        pooling=pooling, use_cone_centering=args.cone_center,
+                        use_residual_w=hypernet.use_residual_w, prior_model=args.prior_model)
+        for key, value in required.items():
+            if config.get(key) != value:
+                parser.error(f"Initial checkpoint {key}={config.get(key)!r} differs from requested {value!r}")
+        hypernet.load_state_dict(initial["state_dict"])
+        hypernet.use_cone_centering = args.cone_center
+        del initial
+    elif args.cone_center:
         bg_mean = bundle.embeddings[sampler.easy_pool].mean(axis=0).astype(np.float32)
         hypernet.set_bg_mean(bg_mean)
         print(f"Analytical cone-centering enabled (||mu_bg||={float(np.linalg.norm(bg_mean)):.4f})")
@@ -567,7 +671,7 @@ def main() -> None:
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
 
     # Evaluate Step 0
-    val_m0 = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device)
+    val_m0 = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device, val_examples)
     ood_m0, _ = evaluate_ood_tasks(hypernet, ood_cache, desc_prefix=backbone_desc_prefix, device=device)
     print(
         f"\n[Step    0] {select_label} F1={val_m0['f1']:.3f} AUC={val_m0['auc']:.3f} HN={val_m0['hn_acc']:.3f} | "
@@ -583,7 +687,10 @@ def main() -> None:
 
     use_amp = device.type == "cuda"
     for step in range(1, args.steps + 1):
+        report = step % args.eval_every == 0 or step == args.steps
         hypernet.train()
+        pairs = []
+        teacher_rows = [] if teacher is not None else None
         descs, bx, by, oracle_w = sample_training_batch(
             sampler=sampler,
             batch_size=args.batch_size,
@@ -595,8 +702,16 @@ def main() -> None:
             negation_prob=args.negation_prob,
             rng=rng,
             py_rng=py_rng,
+            augmentation=args.augmentation,
+            family_prob=args.family_prob,
+            paraphrase_weight=args.paraphrase_weight,
+            complement_weight=args.complement_weight,
+            pairs=pairs,
+            teacher_rows=teacher_rows,
         )
-        toks = hypernet.tokenize(descs, device, max_length=96)
+        # A repaired OR can quote three complete rules. The 96-token v2 cap can silently lose the last clause.
+        max_length = 160 if args.augmentation == "repaired" and args.disjunction_prob else 96
+        toks = hypernet.tokenize(descs, device, max_length=max_length)
         bx = bx.to(device, non_blocking=True)
         by = by.to(device, non_blocking=True)
         oracle_w = oracle_w.to(device, non_blocking=True)
@@ -604,7 +719,8 @@ def main() -> None:
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
             w, b = hypernet(**toks)
-            loss, metrics = compute_hypernet_loss(
+            logits = batch_logits(w, b, bx)
+            loss, _ = compute_hypernet_loss(
                 w=w,
                 b=b,
                 x=bx,
@@ -615,20 +731,28 @@ def main() -> None:
                 delta_reg_weight=args.delta_reg,
                 oracle_w=oracle_w,
                 distill_weight=args.distill_weight,
+                logits=logits,
+                collect_metrics=False,
             )
+            if pairs:
+                loss = loss + consistency_loss(logits, pairs, args.paraphrase_weight, args.complement_weight)
+            if teacher is not None:
+                loss = loss + args.teacher_weight * teacher.loss(logits, by, teacher_rows, filtered=args.teacher_filter)
 
         loss.backward()
         torch.nn.utils.clip_grad_norm_(hypernet.parameters(), 1.0)
         optimizer.step()
         scheduler.step()
 
-        if step % args.eval_every == 0 or step == args.steps:
-            val_m = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device)
+        if report:
+            train_loss = loss.detach().item()
+            w_norm = w.detach().norm(dim=-1).mean().item()
+            val_m = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device, val_examples)
             ood_m, _ = evaluate_ood_tasks(hypernet, ood_cache, desc_prefix=backbone_desc_prefix, device=device)
             elapsed = time.perf_counter() - t_start
             print(
                 f"[Step {step:4d}/{args.steps}] ({elapsed:5.1f}s) "
-                f"loss={metrics['loss']:.3f} |w|={metrics['w_norm']:.1f} | "
+                f"loss={train_loss:.3f} |w|={w_norm:.1f} | "
                 f"{select_label} F1={val_m['f1']:.3f} AUC={val_m['auc']:.3f} HN={val_m['hn_acc']:.3f} cos(w,w*)={val_m['w_cos']:+.2f} | "
                 f"OOD(5) F1={ood_m['ood_f1']:.3f} AUC={ood_m['ood_auc']:.3f} HN={ood_m['ood_hn_acc']:.3f}"
             )
@@ -640,6 +764,9 @@ def main() -> None:
                     {
                         "state_dict": hypernet.state_dict(),
                         "config": {
+                            "training": {
+                                k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()
+                            },
                             "embed_model": args.embed_model,
                             "backbone_model": backbone_name,
                             "target_dim": target_dim,
@@ -663,7 +790,7 @@ def main() -> None:
     # Final detailed report using best checkpoint
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     hypernet.load_state_dict(ckpt["state_dict"])
-    final_val = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device)
+    final_val = evaluate_task_subset(hypernet, select_tasks, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device, val_examples)
     final_pub = (
         evaluate_task_subset(hypernet, val_pub, bundle.embeddings, bundle.val_pool_indices, args.embed_model, backbone_desc_prefix, device)
         if val_pub and val_synth

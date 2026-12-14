@@ -325,4 +325,63 @@ analytically inside a generated bias term.
 \bibitem{mu2018} J.~Mu, P.~Viswanath. All-but-the-Top: Simple and Effective Postprocessing for Word Representations. \emph{ICLR}, 2018.
 \end{thebibliography}
 
+\clearpage
+\appendix
+\section{Follow-up study on shared rule families}
+The original experiments above concern v1. This follow-up compares the released v2
+model with research candidates trained on a \href{https://huggingface.co/datasets/willalexm/instant-svm-tasks}{new corpus}.
+Each of 10,456 families supplies eight binary rules over the same texts. We reserve
+32 entire genre labels for testing (9,360 rules), hold out another 7,424 rules by
+family, and train on a pool of 66,864 rules. Of the held-out rules, 1,024 serve
+model selection and a disjoint 2,048 serve calibration.
+
+\paragraph{Protocol.}
+The primary student recipe draws 96 rules per update for 800 updates. It samples one
+wording and ten examples of each class with replacement. The frozen passage encoder
+remains E5-base-v2. We omit the supervised SVM alignment term in this sweep.
+The candidate with the highest development AUC among the primary seed's base-size
+students started with pretrained E5 and a fresh classifier head. This recipe also
+changes the learning rates and centering vector relative to continuing from v2.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Genres & Challenge & Commons & Prompts & OOD-40 & OOD-5 \\
+\midrule
+Released v2 & .756 & .783 & .718 & .786 & .857 & .965 \\
+Selected candidate & .923 & .784 & .852 & .867 & .854 & .914 \\
+Continue from v2 & .898 & .794 & .831 & .872 & .886 & .958 \\
+With distillation & .897 & .803 & .826 & .864 & .887 & .953 \\
+Mix in 25\% v2 & .885 & .812 & .810 & .842 & .893 & .965 \\
+Cross-encoder & .966 & .822 & .928 & .825 & .882 & .930 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Values are macro AUC for canonical wordings. The three new external suites comprise
+60 agent-authored challenge tasks, 80 rules over
+\href{https://pages.mysociety.org/uk-parl-written-questions/datasets/commons_written_questions/latest}{parliamentary questions}
+and 24 rules over
+\href{https://huggingface.co/datasets/OpenAssistant/oasst1}{OpenAssistant prompts}.
+Labels on human-written passages are derived for the experiment. The last two
+suites have only ten and six families respectively. Paired 95\% bootstrap intervals
+for the selected candidate's AUC gain over v2 were $[.092,.170]$ on Commons and
+$[.043,.127]$ on prompts. They resample families and omit seed variation.
+
+\paragraph{Distillation.}
+An E5-base cross-encoder trained for 3,000 steps supplied canonical score gaps
+between positive and negative passages. Across three matched student seeds, a
+squared gap loss at weight .02 increased mean challenge AUC by .009 but reduced
+Commons and prompt AUC by .006 and .007. The teacher's advantage on synthetic
+families transferred poorly.
+
+\paragraph{Operating point.}
+The selected model improved unseen-genre F1 from .535 to .771. On OOD-5,
+hard-negative accuracy fell from .824 to .424. A family-based calibration procedure
+selected zero intercept adjustment for this candidate. Monotone logistic scaling
+improved unseen-genre Brier score from .141 to .124 but worsened challenge Brier
+score from .201 to .213. The different effects across populations support retaining
+v2 as the general release while testing deployment-specific thresholds.
+
 \end{document}

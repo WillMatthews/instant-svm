@@ -118,6 +118,11 @@ def test_synthetic_jsonl_loader_and_merge() -> None:
         assert len(b1.val_tasks) == 1
         assert b1.embeddings.shape == b2.embeddings.shape
 
+        for original, cached in zip(b1.train_tasks + b1.val_tasks, b2.train_tasks + b2.val_tasks, strict=True):
+            np.testing.assert_array_equal(original.pos_indices, cached.pos_indices)
+            np.testing.assert_array_equal(original.hard_neg_indices, cached.hard_neg_indices)
+            np.testing.assert_array_equal(original.oracle_w, cached.oracle_w)
+
         merged = merge_bundles(b1, b2)
         assert len(merged.train_tasks) == 10
         assert len(merged.val_tasks) == 2

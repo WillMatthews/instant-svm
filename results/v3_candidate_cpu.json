@@ -1,0 +1,1236 @@
+{
+ "model": "hypernet",
+ "checkpoint": "checkpoints/v3_candidate.pt",
+ "challenge": {
+  "canonical": {
+   "auc": 0.7837962962962963,
+   "f1": 0.7392853225206165,
+   "hn_acc": 0.35,
+   "n": 60
+  },
+  "variant_1": {
+   "auc": 0.7731481481481483,
+   "f1": 0.7222697563874032,
+   "hn_acc": 0.3416666666666667,
+   "n": 60
+  },
+  "variant_2": {
+   "auc": 0.7787037037037038,
+   "f1": 0.7440278947631889,
+   "hn_acc": 0.3125,
+   "n": 60
+  },
+  "_rephrased": {
+   "auc": 0.775925925925926,
+   "f1": 0.733148825575296,
+   "hn_acc": 0.32708333333333334
+  },
+  "_per_task_canonical": [
+   {
+    "task": "pitch_music",
+    "family_id": "challenge-pitch_music",
+    "auc": 0.8333333333333334,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "port_harbour",
+    "family_id": "challenge-port_harbour",
+    "auc": 1.0,
+    "f1": 0.9090909090909091,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "draft_text",
+    "family_id": "challenge-draft_text",
+    "auc": 1.0,
+    "f1": 0.8,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "cell_biology",
+    "family_id": "challenge-cell_biology",
+    "auc": 1.0,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "bank_river",
+    "family_id": "challenge-bank_river",
+    "auc": 0.9444444444444444,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "seal_animal",
+    "family_id": "challenge-seal_animal",
+    "auc": 1.0,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "match_fire",
+    "family_id": "challenge-match_fire",
+    "auc": 0.7222222222222223,
+    "f1": 0.4,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "spring_coil",
+    "family_id": "challenge-spring_coil",
+    "auc": 0.6388888888888888,
+    "f1": 0.5,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "current_water",
+    "family_id": "challenge-current_water",
+    "auc": 0.9444444444444444,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "case_grammar",
+    "family_id": "challenge-case_grammar",
+    "auc": 0.7222222222222223,
+    "f1": 0.7692307692307693,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "offer_lift",
+    "family_id": "challenge-offer_lift",
+    "auc": 0.6666666666666667,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "decline_invitation",
+    "family_id": "challenge-decline_invitation",
+    "auc": 0.5833333333333333,
+    "f1": 0.7142857142857143,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "ask_permission",
+    "family_id": "challenge-ask_permission",
+    "auc": 0.5833333333333333,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "retract_claim",
+    "family_id": "challenge-retract_claim",
+    "auc": 0.75,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "ask_referral",
+    "family_id": "challenge-ask_referral",
+    "auc": 0.6666666666666667,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "confirm_receipt",
+    "family_id": "challenge-confirm_receipt",
+    "auc": 0.9166666666666667,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "offer_trade",
+    "family_id": "challenge-offer_trade",
+    "auc": 0.8611111111111112,
+    "f1": 0.7272727272727273,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "remind_deadline",
+    "family_id": "challenge-remind_deadline",
+    "auc": 0.5555555555555556,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "ask_explanation",
+    "family_id": "challenge-ask_explanation",
+    "auc": 0.9166666666666667,
+    "f1": 0.7692307692307693,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "apology_responsibility",
+    "family_id": "challenge-apology_responsibility",
+    "auc": 0.7777777777777779,
+    "f1": 0.4444444444444444,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "rumour_only",
+    "family_id": "challenge-rumour_only",
+    "auc": 0.7777777777777778,
+    "f1": 0.7272727272727273,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "observed_rain",
+    "family_id": "challenge-observed_rain",
+    "auc": 0.888888888888889,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "conditional_promise",
+    "family_id": "challenge-conditional_promise",
+    "auc": 0.9722222222222223,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "denied_by_subject",
+    "family_id": "challenge-denied_by_subject",
+    "auc": 0.8333333333333335,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "possible_cause",
+    "family_id": "challenge-possible_cause",
+    "auc": 0.8055555555555556,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "not_request",
+    "family_id": "challenge-not_request",
+    "auc": 0.9444444444444445,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "quoted_question",
+    "family_id": "challenge-quoted_question",
+    "auc": 0.6666666666666667,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "permission_not_duty",
+    "family_id": "challenge-permission_not_duty",
+    "auc": 0.6944444444444444,
+    "f1": 0.7692307692307693,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "some_not_all",
+    "family_id": "challenge-some_not_all",
+    "auc": 0.7777777777777779,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "cancelled_plan",
+    "family_id": "challenge-cancelled_plan",
+    "auc": 0.7500000000000001,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "tea_xor_coffee",
+    "family_id": "challenge-tea_xor_coffee",
+    "auc": 0.5555555555555556,
+    "f1": 0.7058823529411765,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "bike_no_motor",
+    "family_id": "challenge-bike_no_motor",
+    "auc": 0.6111111111111112,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "cats_and_dogs",
+    "family_id": "challenge-cats_and_dogs",
+    "auc": 0.9722222222222223,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "refund_not_exchange",
+    "family_id": "challenge-refund_not_exchange",
+    "auc": 0.6388888888888888,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "print_or_audio",
+    "family_id": "challenge-print_or_audio",
+    "auc": 0.7222222222222222,
+    "f1": 0.5714285714285714,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "indoor_free",
+    "family_id": "challenge-indoor_free",
+    "auc": 0.8611111111111112,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "weekday_no_weekend",
+    "family_id": "challenge-weekday_no_weekend",
+    "auc": 0.75,
+    "f1": 0.7058823529411765,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "missing_or_damaged",
+    "family_id": "challenge-missing_or_damaged",
+    "auc": 0.9444444444444444,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "neither_sugar_milk",
+    "family_id": "challenge-neither_sugar_milk",
+    "auc": 0.7777777777777778,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "double_requirement",
+    "family_id": "challenge-double_requirement",
+    "auc": 0.7777777777777779,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "under_ten",
+    "family_id": "challenge-under_ten",
+    "auc": 0.3055555555555555,
+    "f1": 0.2222222222222222,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "at_least_three",
+    "family_id": "challenge-at_least_three",
+    "auc": 0.9444444444444444,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "before_noon",
+    "family_id": "challenge-before_noon",
+    "auc": 0.5,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "later_schedule",
+    "family_id": "challenge-later_schedule",
+    "auc": 0.888888888888889,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "exactly_twice",
+    "family_id": "challenge-exactly_twice",
+    "auc": 0.6111111111111112,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "more_than_half",
+    "family_id": "challenge-more_than_half",
+    "auc": 0.6111111111111112,
+    "f1": 0.5714285714285714,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "within_hour",
+    "family_id": "challenge-within_hour",
+    "auc": 0.6944444444444444,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "order_of_events",
+    "family_id": "challenge-order_of_events",
+    "auc": 0.8055555555555556,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "decreased_count",
+    "family_id": "challenge-decreased_count",
+    "auc": 1.0,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "ends_in_five",
+    "family_id": "challenge-ends_in_five",
+    "auc": 0.6666666666666666,
+    "f1": 0.5454545454545454,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "stage_exit",
+    "family_id": "challenge-stage_exit",
+    "auc": 0.638888888888889,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "erratum_date",
+    "family_id": "challenge-erratum_date",
+    "auc": 1.0,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "menu_price",
+    "family_id": "challenge-menu_price",
+    "auc": 0.8055555555555556,
+    "f1": 0.75,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "lost_item",
+    "family_id": "challenge-lost_item",
+    "auc": 0.9444444444444444,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "changelog_removed",
+    "family_id": "challenge-changelog_removed",
+    "auc": 1.0,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "bibliography_pages",
+    "family_id": "challenge-bibliography_pages",
+    "auc": 0.638888888888889,
+    "f1": 0.6153846153846154,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "postcard_greeting",
+    "family_id": "challenge-postcard_greeting",
+    "auc": 0.75,
+    "f1": 0.6153846153846154,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "ingredient_measure",
+    "family_id": "challenge-ingredient_measure",
+    "auc": 0.9166666666666667,
+    "f1": 0.8,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "score_draw",
+    "family_id": "challenge-score_draw",
+    "auc": 0.6111111111111113,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "field_observation",
+    "family_id": "challenge-field_observation",
+    "auc": 0.888888888888889,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.75
+   }
+  ],
+  "_n_tasks": 60
+ },
+ "commons": {
+  "canonical": {
+   "auc": 0.8516979166666665,
+   "f1": 0.7316001846940602,
+   "hn_acc": 0.5620833333333334,
+   "n": 80
+  },
+  "variant_1": {
+   "auc": 0.8288020833333334,
+   "f1": 0.6695742655416854,
+   "hn_acc": 0.6079166666666668,
+   "n": 80
+  },
+  "variant_2": {
+   "auc": 0.8418645833333332,
+   "f1": 0.6717312845804944,
+   "hn_acc": 0.5666666666666667,
+   "n": 80
+  },
+  "_rephrased": {
+   "auc": 0.8353333333333333,
+   "f1": 0.6706527750610899,
+   "hn_acc": 0.5872916666666668
+  },
+  "_per_task_canonical": [
+   {
+    "task": "commons_transport_topic",
+    "family_id": "commons_transport",
+    "auc": 0.99,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "commons_transport_intent",
+    "family_id": "commons_transport",
+    "auc": 0.995,
+    "f1": 0.918918918918919,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_transport_not_topic",
+    "family_id": "commons_transport",
+    "auc": 0.5349999999999999,
+    "f1": 0.6896551724137931,
+    "hn_acc": 0.1
+   },
+   {
+    "task": "commons_transport_not_intent",
+    "family_id": "commons_transport",
+    "auc": 0.9525,
+    "f1": 0.8421052631578947,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_transport_both",
+    "family_id": "commons_transport",
+    "auc": 0.8166666666666667,
+    "f1": 0.6153846153846154,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "commons_transport_either",
+    "family_id": "commons_transport",
+    "auc": 0.85,
+    "f1": 0.7843137254901961,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_transport_topic_only",
+    "family_id": "commons_transport",
+    "auc": 0.9633333333333334,
+    "f1": 0.7692307692307693,
+    "hn_acc": 0.6666666666666666
+   },
+   {
+    "task": "commons_transport_intent_only",
+    "family_id": "commons_transport",
+    "auc": 0.8800000000000001,
+    "f1": 0.6153846153846154,
+    "hn_acc": 0.4666666666666667
+   },
+   {
+    "task": "commons_healthcare_topic",
+    "family_id": "commons_healthcare",
+    "auc": 1.0,
+    "f1": 0.7843137254901961,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "commons_healthcare_intent",
+    "family_id": "commons_healthcare",
+    "auc": 0.93,
+    "f1": 0.76,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_healthcare_not_topic",
+    "family_id": "commons_healthcare",
+    "auc": 0.5675,
+    "f1": 0.6785714285714286,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_healthcare_not_intent",
+    "family_id": "commons_healthcare",
+    "auc": 0.995,
+    "f1": 0.975609756097561,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_healthcare_both",
+    "family_id": "commons_healthcare",
+    "auc": 0.9466666666666667,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "commons_healthcare_either",
+    "family_id": "commons_healthcare",
+    "auc": 0.9533333333333333,
+    "f1": 0.9090909090909091,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_healthcare_topic_only",
+    "family_id": "commons_healthcare",
+    "auc": 1.0,
+    "f1": 0.7142857142857143,
+    "hn_acc": 0.4666666666666667
+   },
+   {
+    "task": "commons_healthcare_intent_only",
+    "family_id": "commons_healthcare",
+    "auc": 0.79,
+    "f1": 0.4444444444444444,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "commons_education_topic",
+    "family_id": "commons_education",
+    "auc": 0.8724999999999999,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_education_intent",
+    "family_id": "commons_education",
+    "auc": 0.9974999999999999,
+    "f1": 0.9743589743589743,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_education_not_topic",
+    "family_id": "commons_education",
+    "auc": 0.385,
+    "f1": 0.5555555555555556,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_education_not_intent",
+    "family_id": "commons_education",
+    "auc": 0.905,
+    "f1": 0.8181818181818182,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "commons_education_both",
+    "family_id": "commons_education",
+    "auc": 0.8433333333333333,
+    "f1": 0.6,
+    "hn_acc": 0.3333333333333333
+   },
+   {
+    "task": "commons_education_either",
+    "family_id": "commons_education",
+    "auc": 0.9099999999999999,
+    "f1": 0.9,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_education_topic_only",
+    "family_id": "commons_education",
+    "auc": 0.8633333333333333,
+    "f1": 0.6060606060606061,
+    "hn_acc": 0.26666666666666666
+   },
+   {
+    "task": "commons_education_intent_only",
+    "family_id": "commons_education",
+    "auc": 0.8533333333333334,
+    "f1": 0.6896551724137931,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "commons_benefits_topic",
+    "family_id": "commons_benefits",
+    "auc": 0.9650000000000001,
+    "f1": 0.7272727272727273,
+    "hn_acc": 0.2
+   },
+   {
+    "task": "commons_benefits_intent",
+    "family_id": "commons_benefits",
+    "auc": 0.9625,
+    "f1": 0.8444444444444444,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "commons_benefits_not_topic",
+    "family_id": "commons_benefits",
+    "auc": 0.5650000000000001,
+    "f1": 0.6181818181818182,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_benefits_not_intent",
+    "family_id": "commons_benefits",
+    "auc": 1.0,
+    "f1": 0.975609756097561,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "commons_benefits_both",
+    "family_id": "commons_benefits",
+    "auc": 0.7833333333333333,
+    "f1": 0.5806451612903226,
+    "hn_acc": 0.26666666666666666
+   },
+   {
+    "task": "commons_benefits_either",
+    "family_id": "commons_benefits",
+    "auc": 0.92,
+    "f1": 0.8955223880597015,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "commons_benefits_topic_only",
+    "family_id": "commons_benefits",
+    "auc": 0.9666666666666667,
+    "f1": 0.5714285714285714,
+    "hn_acc": 0.2
+   },
+   {
+    "task": "commons_benefits_intent_only",
+    "family_id": "commons_benefits",
+    "auc": 0.9066666666666667,
+    "f1": 0.64,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "commons_driver_licensing_topic",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.9775,
+    "f1": 0.6779661016949152,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_driver_licensing_intent",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.8775,
+    "f1": 0.6896551724137931,
+    "hn_acc": 0.1
+   },
+   {
+    "task": "commons_driver_licensing_not_topic",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.39999999999999997,
+    "f1": 0.46153846153846156,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_driver_licensing_not_intent",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.9700000000000001,
+    "f1": 0.5714285714285714,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_driver_licensing_both",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.84,
+    "f1": 0.5714285714285714,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_driver_licensing_either",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.8633333333333333,
+    "f1": 0.8571428571428571,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_driver_licensing_topic_only",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.9833333333333334,
+    "f1": 0.9090909090909091,
+    "hn_acc": 0.9333333333333333
+   },
+   {
+    "task": "commons_driver_licensing_intent_only",
+    "family_id": "commons_driver_licensing",
+    "auc": 0.8400000000000001,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.3333333333333333
+   },
+   {
+    "task": "commons_post_school_education_topic",
+    "family_id": "commons_post_school_education",
+    "auc": 0.9375,
+    "f1": 0.6896551724137931,
+    "hn_acc": 0.1
+   },
+   {
+    "task": "commons_post_school_education_intent",
+    "family_id": "commons_post_school_education",
+    "auc": 0.9875,
+    "f1": 0.9473684210526315,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_post_school_education_not_topic",
+    "family_id": "commons_post_school_education",
+    "auc": 0.32749999999999996,
+    "f1": 0.6206896551724138,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_post_school_education_not_intent",
+    "family_id": "commons_post_school_education",
+    "auc": 0.8825000000000001,
+    "f1": 0.85,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_post_school_education_both",
+    "family_id": "commons_post_school_education",
+    "auc": 0.84,
+    "f1": 0.5,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "commons_post_school_education_either",
+    "family_id": "commons_post_school_education",
+    "auc": 0.9133333333333333,
+    "f1": 0.8518518518518519,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_post_school_education_topic_only",
+    "family_id": "commons_post_school_education",
+    "auc": 0.8300000000000001,
+    "f1": 0.6428571428571429,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "commons_post_school_education_intent_only",
+    "family_id": "commons_post_school_education",
+    "auc": 0.7799999999999999,
+    "f1": 0.7407407407407407,
+    "hn_acc": 0.5333333333333333
+   },
+   {
+    "task": "commons_shipping_and_aviation_topic",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.7975,
+    "f1": 0.7619047619047619,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "commons_shipping_and_aviation_intent",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.9475,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_shipping_and_aviation_not_topic",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.475,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_shipping_and_aviation_not_intent",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.98,
+    "f1": 0.95,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_shipping_and_aviation_both",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.8933333333333333,
+    "f1": 0.7,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_shipping_and_aviation_either",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.8933333333333333,
+    "f1": 0.8679245283018868,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_shipping_and_aviation_topic_only",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.9133333333333333,
+    "f1": 0.6,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_shipping_and_aviation_intent_only",
+    "family_id": "commons_shipping_and_aviation",
+    "auc": 0.8033333333333332,
+    "f1": 0.5925925925925926,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "commons_childcare_and_school_meals_topic",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.9875,
+    "f1": 0.8888888888888888,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_childcare_and_school_meals_intent",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.9025,
+    "f1": 0.7142857142857143,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_childcare_and_school_meals_not_topic",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.4375,
+    "f1": 0.5925925925925926,
+    "hn_acc": 0.1
+   },
+   {
+    "task": "commons_childcare_and_school_meals_not_intent",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.765,
+    "f1": 0.6486486486486487,
+    "hn_acc": 0.7
+   },
+   {
+    "task": "commons_childcare_and_school_meals_both",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.98,
+    "f1": 0.5882352941176471,
+    "hn_acc": 0.2
+   },
+   {
+    "task": "commons_childcare_and_school_meals_either",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.9800000000000001,
+    "f1": 0.9230769230769231,
+    "hn_acc": 0.6
+   },
+   {
+    "task": "commons_childcare_and_school_meals_topic_only",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.9133333333333333,
+    "f1": 0.6666666666666666,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_childcare_and_school_meals_intent_only",
+    "family_id": "commons_childcare_and_school_meals",
+    "auc": 0.64,
+    "f1": 0.5263157894736842,
+    "hn_acc": 0.26666666666666666
+   },
+   {
+    "task": "commons_energy_topic",
+    "family_id": "commons_energy",
+    "auc": 1.0,
+    "f1": 0.9473684210526315,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_energy_intent",
+    "family_id": "commons_energy",
+    "auc": 0.8875,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "commons_energy_not_topic",
+    "family_id": "commons_energy",
+    "auc": 0.58,
+    "f1": 0.6779661016949152,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_energy_not_intent",
+    "family_id": "commons_energy",
+    "auc": 0.78,
+    "f1": 0.0,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "commons_energy_both",
+    "family_id": "commons_energy",
+    "auc": 0.9933333333333333,
+    "f1": 0.9,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_energy_either",
+    "family_id": "commons_energy",
+    "auc": 0.9166666666666666,
+    "f1": 0.9354838709677419,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_energy_topic_only",
+    "family_id": "commons_energy",
+    "auc": 0.8966666666666666,
+    "f1": 0.6666666666666666,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_energy_intent_only",
+    "family_id": "commons_energy",
+    "auc": 0.6766666666666666,
+    "f1": 0.5,
+    "hn_acc": 0.4
+   },
+   {
+    "task": "commons_food_and_farming_topic",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.965,
+    "f1": 0.926829268292683,
+    "hn_acc": 1.0
+   },
+   {
+    "task": "commons_food_and_farming_intent",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.9624999999999999,
+    "f1": 0.8837209302325582,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "commons_food_and_farming_not_topic",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.3875,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "commons_food_and_farming_not_intent",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.97,
+    "f1": 0.926829268292683,
+    "hn_acc": 0.9
+   },
+   {
+    "task": "commons_food_and_farming_both",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.8633333333333333,
+    "f1": 0.6666666666666666,
+    "hn_acc": 0.9333333333333333
+   },
+   {
+    "task": "commons_food_and_farming_either",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.9466666666666668,
+    "f1": 0.8771929824561403,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_food_and_farming_topic_only",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.9733333333333334,
+    "f1": 0.8333333333333334,
+    "hn_acc": 0.8
+   },
+   {
+    "task": "commons_food_and_farming_intent_only",
+    "family_id": "commons_food_and_farming",
+    "auc": 0.9133333333333334,
+    "f1": 0.7407407407407407,
+    "hn_acc": 0.5333333333333333
+   }
+  ],
+  "_n_tasks": 80
+ },
+ "prompts": {
+  "canonical": {
+   "auc": 0.8671875,
+   "f1": 0.5245033746394047,
+   "hn_acc": 0.34375,
+   "n": 24
+  },
+  "variant_1": {
+   "auc": 0.8628472222222223,
+   "f1": 0.5501282151878698,
+   "hn_acc": 0.6145833333333334,
+   "n": 24
+  },
+  "variant_2": {
+   "auc": 0.8502604166666666,
+   "f1": 0.5262924036517503,
+   "hn_acc": 0.3819444444444444,
+   "n": 24
+  },
+  "_rephrased": {
+   "auc": 0.8565538194444444,
+   "f1": 0.5382103094198101,
+   "hn_acc": 0.4982638888888889
+  },
+  "_per_task_canonical": [
+   {
+    "task": "oasst_writing_poetry",
+    "family_id": "oasst_writing",
+    "auc": 1.0,
+    "f1": 0.7272727272727273,
+    "hn_acc": 0.75
+   },
+   {
+    "task": "oasst_writing_fiction",
+    "family_id": "oasst_writing",
+    "auc": 0.8645833333333333,
+    "f1": 0.7619047619047619,
+    "hn_acc": 0.8333333333333334
+   },
+   {
+    "task": "oasst_writing_jokes",
+    "family_id": "oasst_writing",
+    "auc": 0.9322916666666667,
+    "f1": 0.41025641025641024,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "oasst_writing_planning",
+    "family_id": "oasst_writing",
+    "auc": 0.7604166666666666,
+    "f1": 0.3783783783783784,
+    "hn_acc": 0.08333333333333333
+   },
+   {
+    "task": "oasst_computing_python",
+    "family_id": "oasst_computing",
+    "auc": 0.8333333333333334,
+    "f1": 0.47058823529411764,
+    "hn_acc": 0.16666666666666666
+   },
+   {
+    "task": "oasst_computing_other_code",
+    "family_id": "oasst_computing",
+    "auc": 0.6458333333333333,
+    "f1": 0.43243243243243246,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "oasst_computing_linux",
+    "family_id": "oasst_computing",
+    "auc": 1.0,
+    "f1": 0.45714285714285713,
+    "hn_acc": 0.3333333333333333
+   },
+   {
+    "task": "oasst_computing_languages",
+    "family_id": "oasst_computing",
+    "auc": 0.875,
+    "f1": 0.4444444444444444,
+    "hn_acc": 0.25
+   },
+   {
+    "task": "oasst_food_meals",
+    "family_id": "oasst_food",
+    "auc": 0.7291666666666667,
+    "f1": 0.5517241379310345,
+    "hn_acc": 0.3333333333333333
+   },
+   {
+    "task": "oasst_food_baking",
+    "family_id": "oasst_food",
+    "auc": 0.9635416666666666,
+    "f1": 0.8421052631578947,
+    "hn_acc": 0.9166666666666666
+   },
+   {
+    "task": "oasst_food_drinks",
+    "family_id": "oasst_food",
+    "auc": 0.9635416666666667,
+    "f1": 0.7272727272727273,
+    "hn_acc": 0.6666666666666666
+   },
+   {
+    "task": "oasst_food_incidental",
+    "family_id": "oasst_food",
+    "auc": 0.4114583333333333,
+    "f1": 0.3076923076923077,
+    "hn_acc": 0.5
+   },
+   {
+    "task": "oasst_science_solar",
+    "family_id": "oasst_science",
+    "auc": 0.9114583333333333,
+    "f1": 0.5714285714285714,
+    "hn_acc": 0.3333333333333333
+   },
+   {
+    "task": "oasst_science_cosmos",
+    "family_id": "oasst_science",
+    "auc": 0.921875,
+    "f1": 0.4444444444444444,
+    "hn_acc": 0.08333333333333333
+   },
+   {
+    "task": "oasst_science_quantum",
+    "family_id": "oasst_science",
+    "auc": 0.9427083333333333,
+    "f1": 0.4444444444444444,
+    "hn_acc": 0.16666666666666666
+   },
+   {
+    "task": "oasst_science_culture",
+    "family_id": "oasst_science",
+    "auc": 0.7604166666666666,
+    "f1": 0.5882352941176471,
+    "hn_acc": 0.8333333333333334
+   },
+   {
+    "task": "oasst_media_books",
+    "family_id": "oasst_media",
+    "auc": 0.8854166666666666,
+    "f1": 0.5161290322580645,
+    "hn_acc": 0.3333333333333333
+   },
+   {
+    "task": "oasst_media_screen",
+    "family_id": "oasst_media",
+    "auc": 0.921875,
+    "f1": 0.8235294117647058,
+    "hn_acc": 0.9166666666666666
+   },
+   {
+    "task": "oasst_media_music",
+    "family_id": "oasst_media",
+    "auc": 0.90625,
+    "f1": 0.42105263157894735,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "oasst_media_summary",
+    "family_id": "oasst_media",
+    "auc": 0.8125,
+    "f1": 0.42105263157894735,
+    "hn_acc": 0.0
+   },
+   {
+    "task": "oasst_games_chess",
+    "family_id": "oasst_games",
+    "auc": 0.984375,
+    "f1": 0.41025641025641024,
+    "hn_acc": 0.08333333333333333
+   },
+   {
+    "task": "oasst_games_design",
+    "family_id": "oasst_games",
+    "auc": 0.984375,
+    "f1": 0.43243243243243246,
+    "hn_acc": 0.08333333333333333
+   },
+   {
+    "task": "oasst_games_minecraft",
+    "family_id": "oasst_games",
+    "auc": 0.984375,
+    "f1": 0.43243243243243246,
+    "hn_acc": 0.08333333333333333
+   },
+   {
+    "task": "oasst_games_other_games",
+    "family_id": "oasst_games",
+    "auc": 0.8177083333333334,
+    "f1": 0.5714285714285714,
+    "hn_acc": 0.5
+   }
+  ],
+  "_n_tasks": 24
+ }
+}

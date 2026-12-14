@@ -37,6 +37,12 @@ class GeneratedSVM:
         scores = self.score(x)
         return np.where(scores >= threshold, 1, -1)
 
+    def complement(self) -> "GeneratedSVM":
+        """Reverse a single rule's margin. Exact ties still predict positive."""
+        if self.w.ndim != 1:
+            raise ValueError("A soft OR cannot be complemented by negating its planes")
+        return GeneratedSVM(-self.w, -self.b, f"NOT ({self.description})", self.embed_model)
+
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -281,6 +287,13 @@ class InstantSVMHypernet(nn.Module):
         return self.generate_svms([description], embed_model=embed_model, max_length=max_length, device=device)[0]
 
 
+def batch_logits(w: torch.Tensor, b: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+    """Score one batch once for supervised, consistency and teacher losses."""
+    if w.dim() == 3:
+        return torch.logsumexp(torch.einsum("bkd,bnd->bkn", w, x) + b.unsqueeze(-1), dim=1)
+    return torch.einsum("bd,bnd->bn", w, x) + b.unsqueeze(1)
+
+
 def compute_hypernet_loss(
     w: torch.Tensor,
     b: torch.Tensor,
@@ -292,6 +305,8 @@ def compute_hypernet_loss(
     delta_reg_weight: float = 0.0,
     oracle_w: torch.Tensor | None = None,
     distill_weight: float = 0.0,
+    logits: torch.Tensor | None = None,
+    collect_metrics: bool = True,
 ) -> tuple[torch.Tensor, dict[str, float]]:
     """Compute SVM/BCE function-space loss for a batch of tasks.
 
@@ -305,11 +320,8 @@ def compute_hypernet_loss(
         oracle_w: optional (B, D) oracle LinearSVC normal vectors for cosine distillation
         distill_weight: weight on auxiliary cosine alignment with oracle_w
     """
-    # logits: (B, N). With k hyperplanes (w: (B, k, D)) the classifier is a soft OR over planes.
-    if w.dim() == 3:
-        logits = torch.logsumexp(torch.einsum("bkd,bnd->bkn", w, x) + b.unsqueeze(-1), dim=1)
-    else:
-        logits = torch.einsum("bd,bnd->bn", w, x) + b.unsqueeze(1)
+    if logits is None:
+        logits = batch_logits(w, b, x)
 
     # Class-balanced per-task sample weights so pos and neg contribute equally
     pos_count = y.sum(dim=1, keepdim=True).clamp(min=1.0)
@@ -343,7 +355,12 @@ def compute_hypernet_loss(
         cos_sim = F.cosine_similarity(w if w.dim() == 2 else w[:, 0], oracle_w, dim=-1)
         distill_loss = (1.0 - cos_sim).mean()
         total = total + distill_weight * distill_loss
-        distill_val = float(distill_loss.detach().item())
+        if collect_metrics:
+            distill_val = float(distill_loss.detach().item())
+
+    # Scalar extraction synchronises CUDA. Training only needs metrics on reporting steps.
+    if not collect_metrics:
+        return total, {}
 
     with torch.no_grad():
         preds = (logits >= 0.0).float()

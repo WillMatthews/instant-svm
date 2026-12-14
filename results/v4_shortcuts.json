@@ -1,0 +1,37 @@
+{
+  "raw_v2": {
+    "tasks": 9982,
+    "positive_words": 15.377599323710255,
+    "negative_words": 15.371662542285925,
+    "length_auc": 0.500139048765547,
+    "jaccard_auc": 0.4552907659409545
+  },
+  "combined_v3": {
+    "tasks": 83648,
+    "positive_words": 19.64534397955536,
+    "negative_words": 19.209326768145278,
+    "length_auc": 0.5444335322748791,
+    "jaccard_auc": 0.5264373080101794
+  },
+  "independent_v4": {
+    "tasks": 25439,
+    "positive_words": 10.492163142971505,
+    "negative_words": 9.789589386876957,
+    "length_auc": 0.6479600788354571,
+    "jaccard_auc": 0.5554130619307385
+  },
+  "genre-specific": {
+    "tasks": 16823,
+    "positive_words": 9.779513359772897,
+    "negative_words": 9.30982364500604,
+    "length_auc": 0.611645187573898,
+    "jaccard_auc": 0.5542963633898831
+  },
+  "cross-genre": {
+    "tasks": 8616,
+    "positive_words": 11.883633349883215,
+    "negative_words": 10.726346475490367,
+    "length_auc": 0.7188659998769188,
+    "jaccard_auc": 0.5575934495297103
+  }
+}

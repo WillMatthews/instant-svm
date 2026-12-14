@@ -1,0 +1,51 @@
+{
+  "sha256": "d56e1aad20338d69a1217bae4484edc1dae031791512b36df6a4c4812966f611",
+  "training_rules": 1152,
+  "pairs": {
+    "a": {
+      "retained": 16203,
+      "total": 20736,
+      "fraction": 0.7813946759259259
+    },
+    "overall": {
+      "retained": 85590,
+      "total": 145152,
+      "fraction": 0.5896577380952381
+    },
+    "b": {
+      "retained": 16093,
+      "total": 20736,
+      "fraction": 0.7760898919753086
+    },
+    "not_a": {
+      "retained": 4634,
+      "total": 20736,
+      "fraction": 0.22347608024691357
+    },
+    "not_b": {
+      "retained": 4815,
+      "total": 20736,
+      "fraction": 0.2322048611111111
+    },
+    "both": {
+      "retained": 12814,
+      "total": 15552,
+      "fraction": 0.8239454732510288
+    },
+    "either": {
+      "retained": 13990,
+      "total": 15552,
+      "fraction": 0.8995627572016461
+    },
+    "a_only": {
+      "retained": 8619,
+      "total": 15552,
+      "fraction": 0.5542052469135802
+    },
+    "b_only": {
+      "retained": 8422,
+      "total": 15552,
+      "fraction": 0.5415380658436214
+    }
+  }
+}

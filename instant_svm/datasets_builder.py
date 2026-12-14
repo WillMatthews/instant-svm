@@ -20,6 +20,8 @@ from datasets import load_dataset
 from sentence_transformers import SentenceTransformer
 from sklearn.svm import LinearSVC
 
+from instant_svm.composition import split_indices, training_records
+
 # Classes explicitly excluded from training so `tasks_data.py` is 100% zero-shot OOD.
 OOD_EXCLUDED_SLUGS = {
     # Overlaps `happy`
@@ -148,6 +150,7 @@ class PreEmbeddedTask:
     hard_neg_indices: np.ndarray  # mined cosine-nearest negatives from other tasks
     oracle_w: np.ndarray  # fitted LinearSVC normal vector (D,)
     oracle_b: float
+    family_id: str | None = None
 
 
 @dataclass
@@ -452,68 +455,7 @@ def load_or_build_multitask_bundle(
     )
 
 
-def load_or_build_synthetic_bundle(
-    jsonl_path: Path,
-    embed_model: str,
-    text_prefix: str = "",
-    cache_dir: Path = Path(".cache_multitask"),
-    val_fraction: float = 0.1,
-    device: str = "cpu",
-    seed: int = 42,
-) -> MultiTaskBundle:
-    """Load synthetic JSONL tasks (from `data_gen.py`), pre-embed & cache them."""
-    jsonl_path = Path(jsonl_path)
-    if not jsonl_path.exists():
-        raise FileNotFoundError(f"Synthetic JSONL not found: {jsonl_path}")
-
-    records = [json.loads(line) for line in jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    # Tasks reserved for the phrasing-robustness eval (instant_svm/eval_phrasing.py) must never be trained on.
-    n_all = len(records)
-    records = [r for r in records if not r.get("heldout_phrasing_eval", False)]
-    if len(records) != n_all:
-        print(f"Excluding {n_all - len(records)} held-out phrasing-eval tasks from synthetic training data")
-    if not records:
-        raise ValueError(f"No task records found in {jsonl_path}")
-
-    stat = jsonl_path.stat()
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha1(
-        f"synth|{jsonl_path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|{embed_model}|{text_prefix}|{val_fraction}|{seed}".encode()
-    ).hexdigest()[:12]
-    emb_path = cache_dir / f"synth_{key}.npz"
-    meta_path = cache_dir / f"synth_{key}.json"
-
-    if emb_path.exists() and meta_path.exists():
-        print(f"Loading cached synthetic bundle from {emb_path}...")
-        npz = np.load(emb_path)
-        meta = json.loads(meta_path.read_text())
-
-        def unpack(items: list[dict], prefix: str) -> list[PreEmbeddedTask]:
-            return [
-                PreEmbeddedTask(
-                    task_id=it["task_id"],
-                    source=it["source"],
-                    kind=it["kind"],
-                    phrase=it["phrase"],
-                    descriptions=it["descriptions"],
-                    pos_indices=npz[f"{prefix}_{i}_pos"],
-                    hard_neg_indices=npz[f"{prefix}_{i}_hneg"],
-                    oracle_w=npz[f"{prefix}_{i}_w"],
-                    oracle_b=float(it["oracle_b"]),
-                )
-                for i, it in enumerate(items)
-            ]
-
-        return MultiTaskBundle(
-            embed_model=meta["embed_model"],
-            text_prefix=meta["text_prefix"],
-            embeddings=npz["embeddings"],
-            train_tasks=unpack(meta["train_tasks"], "tr"),
-            val_tasks=unpack(meta["val_tasks"], "va"),
-            train_pool_indices=npz["train_pool_indices"],
-            val_pool_indices=npz["val_pool_indices"],
-        )
-
+def _index_synthetic(records: list[dict], jsonl_path: Path) -> tuple[list[str], list[dict]]:
     # Deduplicate all texts across positives and explicit adversarial hard negatives
     text_to_idx: dict[str, int] = {}
     all_texts: list[str] = []
@@ -549,6 +491,7 @@ def load_or_build_synthetic_bundle(
         indexed_records.append({
             "task_id": f"synth:{idx}",
             "source": "synthetic",
+            "family_id": rec.get("family_id"),
             "kind": rec.get("domain", "synthetic"),
             "phrase": rec.get("idea", descs[0]).strip(),
             "descriptions": descs,
@@ -562,6 +505,101 @@ def load_or_build_synthetic_bundle(
     if not indexed_records:
         raise ValueError(f"No valid synthetic tasks after filtering in {jsonl_path}")
 
+    return all_texts, indexed_records
+
+
+def synthetic_splits(jsonl: Path, seed: int = 42, val_fraction: float = 0.1) -> tuple[list[dict], list[dict]]:
+    """Reproduce the student split and text ordering without embedding the corpus."""
+    records = training_records([json.loads(line) for line in jsonl.read_text().splitlines() if line.strip()])
+    texts, indexed = _index_synthetic(records, jsonl)
+    train, val = split_indices([r["family_id"] for r in indexed], seed, val_fraction)
+
+    def unpack(r):
+        return {
+            "task_id": r["task_id"], "idea": r["phrase"], "family_id": r["family_id"],
+            "descriptions": r["descriptions"],
+            "positives": [texts[i] for i in r["pos_indices"]],
+            "hard_negatives": [texts[i] for i in r["hard_neg_indices"]],
+        }
+
+    return [unpack(indexed[i]) for i in train], [unpack(indexed[i]) for i in val]
+
+
+def load_or_build_synthetic_bundle(
+    jsonl_path: Path,
+    embed_model: str,
+    text_prefix: str = "",
+    cache_dir: Path = Path(".cache_multitask"),
+    val_fraction: float = 0.1,
+    device: str = "cpu",
+    seed: int = 42,
+) -> MultiTaskBundle:
+    """Load synthetic JSONL tasks (from `data_gen.py`), pre-embed & cache them."""
+    jsonl_path = Path(jsonl_path)
+    if not jsonl_path.exists():
+        raise FileNotFoundError(f"Synthetic JSONL not found: {jsonl_path}")
+
+    records = [json.loads(line) for line in jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Tasks reserved for the phrasing-robustness eval (instant_svm/eval_phrasing.py) must never be trained on.
+    n_all = len(records)
+    records = training_records(records)
+    if len(records) != n_all:
+        print(f"Excluding {n_all - len(records)} held-out phrasing-eval tasks from synthetic training data")
+    if not records:
+        raise ValueError(f"No task records found in {jsonl_path}")
+
+    stat = jsonl_path.stat()
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha1(
+        f"synth|{jsonl_path.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|{embed_model}|{text_prefix}|{val_fraction}|{seed}".encode()
+    ).hexdigest()[:12]
+    if any(r.get("family_id") is not None for r in records):
+        key += "_families"
+    emb_path = cache_dir / f"synth_{key}.npz"
+    meta_path = cache_dir / f"synth_{key}.json"
+
+    if emb_path.exists() and meta_path.exists():
+        print(f"Loading cached synthetic bundle from {emb_path}...")
+        npz = np.load(emb_path)
+        meta = json.loads(meta_path.read_text())
+
+        def unpack(items: list[dict], prefix: str) -> list[PreEmbeddedTask]:
+            if not items:
+                return []
+            # New caches use five arrays per split, avoiding three ZIP entries
+            # and three decompressions for every task. Read legacy caches too.
+            packed = f"{prefix}_weights" in npz
+            if packed:
+                weights = npz[f"{prefix}_weights"]
+                pos = np.split(npz[f"{prefix}_pos"], npz[f"{prefix}_pos_offsets"])
+                hard = np.split(npz[f"{prefix}_hard"], npz[f"{prefix}_hard_offsets"])
+            return [
+                PreEmbeddedTask(
+                    task_id=it["task_id"],
+                    source=it["source"],
+                    kind=it["kind"],
+                    phrase=it["phrase"],
+                    family_id=it.get("family_id"),
+                    descriptions=it["descriptions"],
+                    pos_indices=pos[i] if packed else npz[f"{prefix}_{i}_pos"],
+                    hard_neg_indices=hard[i] if packed else npz[f"{prefix}_{i}_hneg"],
+                    oracle_w=weights[i] if packed else npz[f"{prefix}_{i}_w"],
+                    oracle_b=float(it["oracle_b"]),
+                )
+                for i, it in enumerate(items)
+            ]
+
+        return MultiTaskBundle(
+            embed_model=meta["embed_model"],
+            text_prefix=meta["text_prefix"],
+            embeddings=npz["embeddings"],
+            train_tasks=unpack(meta["train_tasks"], "tr"),
+            val_tasks=unpack(meta["val_tasks"], "va"),
+            train_pool_indices=npz["train_pool_indices"],
+            val_pool_indices=npz["val_pool_indices"],
+        )
+
+    all_texts, indexed_records = _index_synthetic(records, jsonl_path)
     print(f"Embedding {len(all_texts)} unique synthetic texts ({len(indexed_records)} tasks) with {embed_model}...")
     embedder = SentenceTransformer(embed_model, device=device)
     enc_inputs = [text_prefix + txt for txt in all_texts] if text_prefix else all_texts
@@ -597,6 +635,7 @@ def load_or_build_synthetic_bundle(
                 source=item["source"],
                 kind=item["kind"],
                 phrase=item["phrase"],
+                family_id=item["family_id"],
                 descriptions=item["descriptions"],
                 pos_indices=pos_idx,
                 hard_neg_indices=hneg_idx,
@@ -605,11 +644,9 @@ def load_or_build_synthetic_bundle(
             )
         )
 
-    rng = random.Random(seed)
-    rng.shuffle(final_tasks)
-    n_val = max(1, int(len(final_tasks) * val_fraction)) if len(final_tasks) >= 5 else 0
-    val_tasks = final_tasks[:n_val]
-    train_tasks = final_tasks[n_val:]
+    train_ids, val_ids = split_indices([t.family_id for t in final_tasks], seed, val_fraction)
+    train_tasks = [final_tasks[i] for i in train_ids]
+    val_tasks = [final_tasks[i] for i in val_ids]
 
     train_pool = np.unique(
         np.concatenate([np.concatenate([t.pos_indices, t.hard_neg_indices]) for t in train_tasks])
@@ -632,15 +669,20 @@ def load_or_build_synthetic_bundle(
         "val_tasks": [],
     }
     for prefix, tlist, mkey in (("tr", train_tasks, "train_tasks"), ("va", val_tasks, "val_tasks")):
-        for i, task in enumerate(tlist):
-            arrays[f"{prefix}_{i}_pos"] = task.pos_indices
-            arrays[f"{prefix}_{i}_hneg"] = task.hard_neg_indices
-            arrays[f"{prefix}_{i}_w"] = task.oracle_w
+        if not tlist:
+            continue
+        arrays[f"{prefix}_weights"] = np.stack([t.oracle_w for t in tlist])
+        for field, attr in (("pos", "pos_indices"), ("hard", "hard_neg_indices")):
+            parts = [getattr(t, attr) for t in tlist]
+            arrays[f"{prefix}_{field}"] = np.concatenate(parts)
+            arrays[f"{prefix}_{field}_offsets"] = np.cumsum([len(part) for part in parts[:-1]], dtype=np.int64)
+        for task in tlist:
             meta[mkey].append({
                 "task_id": task.task_id,
                 "source": task.source,
                 "kind": task.kind,
                 "phrase": task.phrase,
+                "family_id": task.family_id,
                 "descriptions": task.descriptions,
                 "oracle_b": task.oracle_b,
             })
@@ -672,6 +714,7 @@ def merge_bundles(a: MultiTaskBundle, b: MultiTaskBundle) -> MultiTaskBundle:
             source=task.source,
             kind=task.kind,
             phrase=task.phrase,
+            family_id=task.family_id,
             descriptions=task.descriptions,
             pos_indices=task.pos_indices + offset,
             hard_neg_indices=task.hard_neg_indices + offset,

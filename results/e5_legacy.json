@@ -1,0 +1,129 @@
+{
+  "run_name": "e5_legacy",
+  "best_step": 300,
+  "config": {
+    "training": {
+      "embed_model": "intfloat/e5-base-v2",
+      "backbone_model": null,
+      "prior_model": null,
+      "grad_checkpointing": false,
+      "n_planes": 1,
+      "synthetic_jsonl": "data/e5_pilot.jsonl",
+      "no_public": true,
+      "synthetic_weight": 0.85,
+      "no_source_balance": false,
+      "trainable_layers": -1,
+      "max_per_class": 60,
+      "steps": 300,
+      "batch_size": 32,
+      "n_pos": 10,
+      "n_hneg": 10,
+      "n_eneg": 0,
+      "hidden_mult": 0,
+      "dropout": 0.2,
+      "lr": 0.0001,
+      "backbone_lr": 5e-06,
+      "l2_weight": 0.002,
+      "delta_reg": 0.02,
+      "distill_weight": 0.08,
+      "cone_center": true,
+      "no_residual": false,
+      "loss_type": "hybrid",
+      "disjunction_prob": 0.2,
+      "negation_prob": 0.05,
+      "augmentation": "legacy",
+      "family_prob": 0,
+      "paraphrase_weight": 0,
+      "complement_weight": 0,
+      "teacher_cache": null,
+      "teacher_weight": 0.02,
+      "teacher_filter": false,
+      "eval_every": 150,
+      "device": "cuda",
+      "save_dir": "checkpoints",
+      "init_checkpoint": "checkpoints/v2.pt",
+      "run_name": "e5_legacy",
+      "metrics_out": "results/e5_legacy.json",
+      "seed": 42
+    },
+    "embed_model": "intfloat/e5-base-v2",
+    "backbone_model": "intfloat/e5-base-v2",
+    "target_dim": 768,
+    "hidden_mult": 0,
+    "dropout": 0.2,
+    "pooling": "mean",
+    "text_prefix": "passage: ",
+    "desc_prefix": "query: ",
+    "use_residual_w": true,
+    "prior_model": null,
+    "n_planes": 1,
+    "use_cone_centering": true
+  },
+  "val_baselines": {
+    "naive_cos_t0": {
+      "f1": 0.5876765780476999,
+      "auc": 0.6030164206948376,
+      "hn_acc": 0.0
+    },
+    "oracle_linear_svc": {
+      "f1": 0.6081953959606028,
+      "auc": 0.8392569574125947,
+      "hn_acc": 0.775319016495487
+    }
+  },
+  "val_select": {
+    "f1": 0.7265637377670916,
+    "auc": 0.8965018452048081,
+    "hn_acc": 0.768096878531567,
+    "w_cos": 0.2647338003449726
+  },
+  "val_public": null,
+  "ood": {
+    "ood_f1": 0.843679727343936,
+    "ood_auc": 0.9549000000000001,
+    "ood_hn_acc": 0.6,
+    "ood_naive_auc": 0.8724999999999998
+  },
+  "ood_rows": [
+    [
+      "happy",
+      "0.828",
+      "0.996",
+      "0.909",
+      "0.68",
+      "+1.20"
+    ],
+    [
+      "meeting_logistics",
+      "0.898",
+      "0.959",
+      "0.857",
+      "0.68",
+      "-2.88"
+    ],
+    [
+      "action_request",
+      "0.903",
+      "0.933",
+      "0.814",
+      "0.60",
+      "-1.41"
+    ],
+    [
+      "bug_report",
+      "0.867",
+      "0.931",
+      "0.805",
+      "0.64",
+      "+0.93"
+    ],
+    [
+      "urgency",
+      "0.865",
+      "0.956",
+      "0.833",
+      "0.40",
+      "-0.16"
+    ]
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "run_name": "tiny_repaired",
+  "best_step": 300,
+  "config": {
+    "training": {
+      "embed_model": "checkpoints/tiny",
+      "backbone_model": null,
+      "prior_model": null,
+      "grad_checkpointing": false,
+      "n_planes": 1,
+      "synthetic_jsonl": "data/families_pilot.jsonl",
+      "no_public": true,
+      "synthetic_weight": 0.85,
+      "no_source_balance": false,
+      "trainable_layers": -1,
+      "max_per_class": 60,
+      "steps": 300,
+      "batch_size": 16,
+      "n_pos": 14,
+      "n_hneg": 8,
+      "n_eneg": 6,
+      "hidden_mult": 0,
+      "dropout": 0.25,
+      "lr": 0.001,
+      "backbone_lr": 0.0001,
+      "l2_weight": 0.001,
+      "delta_reg": 0.02,
+      "distill_weight": 0.05,
+      "cone_center": true,
+      "no_residual": false,
+      "loss_type": "hybrid",
+      "disjunction_prob": 0.2,
+      "negation_prob": 0.05,
+      "augmentation": "repaired",
+      "family_prob": 0,
+      "paraphrase_weight": 0,
+      "complement_weight": 0,
+      "teacher_cache": null,
+      "teacher_weight": 0.02,
+      "teacher_filter": false,
+      "eval_every": 100,
+      "device": "cpu",
+      "save_dir": "checkpoints",
+      "init_checkpoint": null,
+      "run_name": "tiny_repaired",
+      "metrics_out": "results/tiny_repaired.json",
+      "seed": 42
+    },
+    "embed_model": "checkpoints/tiny",
+    "backbone_model": "checkpoints/tiny",
+    "target_dim": 128,
+    "hidden_mult": 0,
+    "dropout": 0.25,
+    "pooling": "mean",
+    "text_prefix": "",
+    "desc_prefix": "",
+    "use_residual_w": true,
+    "prior_model": null,
+    "n_planes": 1,
+    "use_cone_centering": true
+  },
+  "val_baselines": {
+    "naive_cos_t0": {
+      "f1": 0.5904761904761904,
+      "auc": 0.5798068576388888,
+      "hn_acc": 0.0
+    },
+    "oracle_linear_svc": {
+      "f1": 0.6381681989750876,
+      "auc": 0.8084490740740741,
+      "hn_acc": 0.7452256944444444
+    }
+  },
+  "val_select": {
+    "f1": 0.5389884288512726,
+    "auc": 0.6590711805555556,
+    "hn_acc": 0.5935329861111112,
+    "w_cos": 0.10120881837065099
+  },
+  "val_public": null,
+  "ood": {
+    "ood_f1": 0.7288428163363975,
+    "ood_auc": 0.7998999999999999,
+    "ood_hn_acc": 0.45600000000000007,
+    "ood_naive_auc": 0.8221
+  },
+  "ood_rows": [
+    [
+      "happy",
+      "0.722",
+      "0.757",
+      "0.727",
+      "0.24",
+      "-2.91"
+    ],
+    [
+      "meeting_logistics",
+      "0.847",
+      "0.874",
+      "0.787",
+      "0.48",
+      "-3.11"
+    ],
+    [
+      "action_request",
+      "0.798",
+      "0.770",
+      "0.674",
+      "0.60",
+      "-2.93"
+    ],
+    [
+      "bug_report",
+      "0.863",
+      "0.820",
+      "0.737",
+      "0.80",
+      "-3.04"
+    ],
+    [
+      "urgency",
+      "0.881",
+      "0.779",
+      "0.718",
+      "0.16",
+      "-3.08"
+    ]
+  ]
+}

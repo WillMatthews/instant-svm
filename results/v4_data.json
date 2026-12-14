@@ -1,0 +1,64 @@
+{
+  "tasks": 25439,
+  "dev": 512,
+  "train": 24927,
+  "scope": {
+    "genre-specific": 16823,
+    "cross-genre": 8616
+  },
+  "genres": 320,
+  "areas": 36,
+  "topics": 161,
+  "axes": 50,
+  "positives": 575398,
+  "hard_negatives": 575884,
+  "descriptions": 378794,
+  "gate": {
+    "model": "intfloat/e5-base-v2",
+    "dim": 768,
+    "dtype": "float32",
+    "prefix": "passage: ",
+    "threshold": 0.78,
+    "n_eligible": 29372,
+    "n_tasks": 25439,
+    "n_passages": 1151282,
+    "mean_cv_f1": 0.8790296134847859,
+    "input_sha256": "f0ea39c3c88f4a447f215bf136f813198782e79753347cb3914e34182702a8b8",
+    "jsonl_sha256": "a060210a9c99c1942b37bc6eaf8aeae3cb98d37fdc364c77627bf6a9fe4ce88e",
+    "vectors_sha256": "e29cfe3e2b09e0f92b6c57669b3ef2baeae684d2c49c497abb3b600be8d4ee8a"
+  },
+  "review": {
+    "generated_files": 35328,
+    "eligible": 29372,
+    "genres": 356,
+    "rejected": {
+      "few examples": 2767,
+      "few instructions": 1363,
+      "no review": 152,
+      "pilot": 100,
+      "duplicate prompt": 1493,
+      "invalid audit index": 17,
+      "malformed": 63,
+      "genre or quality": 1
+    },
+    "usage": {
+      "aud": {
+        "attempts": 35258,
+        "missing_usage": 93,
+        "input_tokens": 35855824,
+        "output_tokens": 2371368,
+        "estimated_usd": 10.0168064,
+        "reserved_inclusive_usd": 10.1448118
+      },
+      "gen": {
+        "attempts": 35359,
+        "missing_usage": 31,
+        "input_tokens": 10832340,
+        "output_tokens": 27462887,
+        "estimated_usd": 14.8146775,
+        "reserved_inclusive_usd": 14.8541035
+      }
+    }
+  },
+  "parquet_sha256": "5f18654e74d2b426343bbf43999e69199f2670b58cd5f9e3ca9de5da02847e85"
+}

@@ -1,0 +1,65 @@
+{
+  "checkpoint": "checkpoints/v2.pt",
+  "tasks": {
+    "not_about_sports": {
+      "prompt": "Detect when a piece of text is NOT about sports",
+      "affirmative": "Detect when a piece of text is about sports",
+      "n_texts": 45,
+      "decision_agreement": 0.5777777777777777,
+      "direct": {
+        "auc": 0.63,
+        "f1": 0.5652173913043478,
+        "precision": 0.5,
+        "recall": 0.65,
+        "hn_acc": 0.5333333333333333
+      },
+      "flipped": {
+        "auc": 0.972,
+        "f1": 0.7843137254901961,
+        "precision": 0.6451612903225806,
+        "recall": 1.0,
+        "hn_acc": 0.4
+      }
+    },
+    "customer_message_no_question": {
+      "prompt": "Detect when a piece of text from a customer does NOT ask a question",
+      "affirmative": "Detect when a piece of text from a customer asks a question",
+      "n_texts": 45,
+      "decision_agreement": 0.6888888888888889,
+      "direct": {
+        "auc": 0.9640000000000001,
+        "f1": 0.8888888888888888,
+        "precision": 1.0,
+        "recall": 0.8,
+        "hn_acc": 1.0
+      },
+      "flipped": {
+        "auc": 1.0,
+        "f1": 0.8,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "hn_acc": 0.5333333333333333
+      }
+    },
+    "not_about_weather": {
+      "prompt": "Detect when a piece of text is NOT about the weather",
+      "affirmative": "Detect when a piece of text is about the weather",
+      "n_texts": 45,
+      "decision_agreement": 0.6,
+      "direct": {
+        "auc": 0.606,
+        "f1": 0.5652173913043478,
+        "precision": 0.5,
+        "recall": 0.65,
+        "hn_acc": 0.4666666666666667
+      },
+      "flipped": {
+        "auc": 1.0,
+        "f1": 0.9523809523809523,
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "hn_acc": 0.8666666666666667
+      }
+    }
+  }
+}

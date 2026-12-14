@@ -1,0 +1,87 @@
+{
+  "jsonl": "data/families_pilot.jsonl",
+  "sha256": "d56e1aad20338d69a1217bae4484edc1dae031791512b36df6a4c4812966f611",
+  "seed": 42,
+  "models": {
+    "checkpoints/cross_tiny_pilot.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.5925925925925926,
+        "f1": 0.41623002715250734,
+        "paraphrase_agreement": 0.8951822916666667,
+        "paraphrase_f1": 0.4044615638753427,
+        "changed_both_correct": 0.07057959401709402,
+        "unchanged_both_correct": 0.554420405982906,
+        "complement_both_correct": 0.04166666666666666,
+        "complement_flip_rate": 0.08854166666666667
+      },
+      "ood40": {
+        "auc": 0.724110380116959,
+        "f1": 0.5323843904921757,
+        "hn_acc": 0.645357142857143,
+        "n": 40
+      }
+    },
+    "checkpoints/tiny_baseline.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.6721643518518519,
+        "f1": 0.5232448827141878,
+        "paraphrase_agreement": 0.7697482638888888,
+        "paraphrase_f1": 0.5078976993751632,
+        "changed_both_correct": 0.21013621794871795,
+        "unchanged_both_correct": 0.45853365384615385,
+        "complement_both_correct": 0.328125,
+        "complement_flip_rate": 0.4752604166666667
+      },
+      "ood40": {
+        "auc": 0.6855310307017544,
+        "f1": 0.5574042976595288,
+        "hn_acc": 0.5360714285714285,
+        "n": 40
+      }
+    },
+    "checkpoints/tiny_unfiltered.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.6596498842592593,
+        "f1": 0.5145535118912734,
+        "paraphrase_agreement": 0.7756076388888888,
+        "paraphrase_f1": 0.5049283666330676,
+        "changed_both_correct": 0.18229166666666669,
+        "unchanged_both_correct": 0.46841613247863245,
+        "complement_both_correct": 0.2747395833333333,
+        "complement_flip_rate": 0.4088541666666667
+      },
+      "ood40": {
+        "auc": 0.6863943713450292,
+        "f1": 0.5818917546736998,
+        "hn_acc": 0.5127380952380953,
+        "n": 40
+      }
+    },
+    "checkpoints/tiny_filtered.pt": {
+      "val": {
+        "n_families": 16,
+        "n_rules": 128,
+        "auc": 0.661205150462963,
+        "f1": 0.5155052175073616,
+        "paraphrase_agreement": 0.7752821180555556,
+        "paraphrase_f1": 0.5041079162465567,
+        "changed_both_correct": 0.18643162393162394,
+        "unchanged_both_correct": 0.4668803418803419,
+        "complement_both_correct": 0.28515625,
+        "complement_flip_rate": 0.42447916666666663
+      },
+      "ood40": {
+        "auc": 0.6858858918128655,
+        "f1": 0.5788152860035958,
+        "hn_acc": 0.5144047619047619,
+        "n": 40
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "numpy": "2.5.5",
+  "warm_scoring": {
+    "items": 440,
+    "old_ms": 37.20875359722413,
+    "new_ms": 4.920284601394087
+  },
+  "in_memory_cache_read": {
+    "tasks": 1280,
+    "old_bytes": 1530011,
+    "new_bytes": 682150,
+    "old_ms": 246.35546799981967,
+    "new_ms": 8.49669601302594
+  }
+}
